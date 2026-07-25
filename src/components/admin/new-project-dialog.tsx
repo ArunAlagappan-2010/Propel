@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 import { Loader2, Plus } from "lucide-react";
 import { createProject } from "@/lib/actions/projects";
 import type { ActionResult } from "@/lib/actions/community";
@@ -23,14 +23,15 @@ export function NewProjectDialog() {
     undefined
   );
 
-  // Close on success (action returns undefined and pending flips off).
-  const [submitted, setSubmitted] = useState(false);
-  useEffect(() => {
-    if (submitted && !pending && !state?.error) {
+  // Close on success. Adjusted during render (not an Effect) per React's
+  // guidance for reacting to a state transition: https://react.dev/learn/you-might-not-need-an-effect
+  const [wasPending, setWasPending] = useState(pending);
+  if (pending !== wasPending) {
+    setWasPending(pending);
+    if (wasPending && !pending && !state?.error) {
       setOpen(false);
-      setSubmitted(false);
     }
-  }, [submitted, pending, state]);
+  }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -47,11 +48,7 @@ export function NewProjectDialog() {
             The 5 Innovation Tank stages are created automatically.
           </DialogDescription>
         </DialogHeader>
-        <form
-          action={formAction}
-          onSubmit={() => setSubmitted(true)}
-          className="space-y-4"
-        >
+        <form action={formAction} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="project-name">Project name</Label>
             <Input

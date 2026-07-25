@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 import { Loader2, Trophy } from "lucide-react";
 import { recordFinalResult } from "@/lib/actions/scores";
 import type { ActionResult } from "@/lib/actions/community";
@@ -30,18 +30,20 @@ export function RecordResultDialog({
   } | null;
 }) {
   const [open, setOpen] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
   const [state, formAction, pending] = useActionState<ActionResult, FormData>(
     recordFinalResult,
     undefined
   );
 
-  useEffect(() => {
-    if (submitted && !pending && !state?.error) {
+  // Close on success. Adjusted during render (not an Effect) per React's
+  // guidance for reacting to a state transition: https://react.dev/learn/you-might-not-need-an-effect
+  const [wasPending, setWasPending] = useState(pending);
+  if (pending !== wasPending) {
+    setWasPending(pending);
+    if (wasPending && !pending && !state?.error) {
       setOpen(false);
-      setSubmitted(false);
     }
-  }, [submitted, pending, state]);
+  }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -58,11 +60,7 @@ export function RecordResultDialog({
             From judging day. Leave placement empty for non-placing teams.
           </DialogDescription>
         </DialogHeader>
-        <form
-          action={formAction}
-          onSubmit={() => setSubmitted(true)}
-          className="space-y-4"
-        >
+        <form action={formAction} className="space-y-4">
           <input type="hidden" name="projectId" value={projectId} />
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">

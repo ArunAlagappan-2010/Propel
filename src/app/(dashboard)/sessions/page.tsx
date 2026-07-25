@@ -37,6 +37,9 @@ export default async function SessionsPage() {
     .order("scheduled_start", { ascending: false })
     .limit(100);
 
+  // Server Component: this runs once per request, so Date.now() here is the
+  // request time, not an unstable value re-read across re-renders.
+  // eslint-disable-next-line react-hooks/purity
   const now = Date.now();
 
   return (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 import { ClipboardCheck, Loader2 } from "lucide-react";
 import { submitSessionScore } from "@/lib/actions/scores";
 import type { ActionResult } from "@/lib/actions/community";
@@ -39,18 +39,20 @@ export function ScoreSessionDialog({
   studentName: string;
 }) {
   const [open, setOpen] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
   const [state, formAction, pending] = useActionState<ActionResult, FormData>(
     submitSessionScore,
     undefined
   );
 
-  useEffect(() => {
-    if (submitted && !pending && !state?.error) {
+  // Close on success. Adjusted during render (not an Effect) per React's
+  // guidance for reacting to a state transition: https://react.dev/learn/you-might-not-need-an-effect
+  const [wasPending, setWasPending] = useState(pending);
+  if (pending !== wasPending) {
+    setWasPending(pending);
+    if (wasPending && !pending && !state?.error) {
       setOpen(false);
-      setSubmitted(false);
     }
-  }, [submitted, pending, state]);
+  }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -68,11 +70,7 @@ export function ScoreSessionDialog({
             and program admins can see this.
           </DialogDescription>
         </DialogHeader>
-        <form
-          action={formAction}
-          onSubmit={() => setSubmitted(true)}
-          className="space-y-4"
-        >
+        <form action={formAction} className="space-y-4">
           <input type="hidden" name="bookingId" value={bookingId} />
           <input type="hidden" name="studentId" value={studentId} />
 

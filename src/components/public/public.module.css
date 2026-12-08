@@ -1,0 +1,556 @@
+/*
+  Propel public pages, in two registers.
+  The hero is the loud one: the giant fitted word, flat highlighter-lime
+  actions, the scroll cue. Everything below it is the quiet one: light
+  display type in sentence case, violet (the backdrop's own colour) as the
+  only accent, and one moving line through the five stages.
+  Colours come from tokens.css only.
+*/
+
+/* In Tailwind's components layer, so a utility on the same element (hidden,
+   sm:inline-flex, a text colour) wins over these defaults. */
+@layer components {
+  /* ---------- actions ---------- */
+
+  .actionButton,
+  .actionLink {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    font-size: var(--text-xs);
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .actionButton:focus-visible,
+  .actionLink:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 4px;
+  }
+  .actionLabel {
+    position: relative;
+  }
+
+  /* A flat block of lime: no sheen, no glint. Hover lifts it a shade lighter. */
+  .actionButton {
+    padding: 0 22px;
+    border-radius: 9999px;
+    background: var(--action);
+    color: var(--action-ink);
+    transition: background-color 150ms;
+  }
+  .actionButton:active {
+    translate: 0 1px;
+  }
+  @media (hover: hover) {
+    .actionButton:hover {
+      background: color-mix(in oklch, var(--action) 75%, white);
+    }
+  }
+
+  /* Plain light text; a lime underline draws from left to right on hover or focus. */
+  .actionLink {
+    padding: 0 2px;
+    color: var(--graphite);
+    transition: color 150ms;
+  }
+  .actionLink::after {
+    content: "";
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    bottom: 10px;
+    height: 2px;
+    background: var(--action);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .actionLink:focus-visible {
+    color: var(--ink);
+  }
+  .actionLink:focus-visible::after {
+    transform: scaleX(1);
+  }
+  @media (hover: hover) {
+    .actionLink:hover {
+      color: var(--ink);
+    }
+    .actionLink:hover::after {
+      transform: scaleX(1);
+    }
+  }
+
+  /* ---------- scroll-driven motion (CSS only) ---------- */
+
+  /* Screen only: on paper nothing scrolls, so nothing would ever reveal. */
+  @supports (animation-timeline: view()) {
+    @media screen and (prefers-reduced-motion: no-preference) {
+      .heroFade {
+        animation: heroOut linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 100vh;
+      }
+    }
+  }
+  @keyframes heroOut {
+    to {
+      opacity: 0.12;
+      translate: 0 10vh;
+    }
+  }
+
+  /* ---------- type ---------- */
+
+  /* One giant word; BigWord sets the exact size, this is the pre-measure size. */
+  .bigWord {
+    display: block;
+    width: max-content;
+    font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+    font-weight: 800;
+    font-size: clamp(3rem, 18vw, 22rem);
+    line-height: 0.8;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+
+  /* ---------- the quiet register (everything below the hero) ---------- */
+
+  /* Page titles: large but light. The hero keeps the only heavy type. */
+  .pageTitle {
+    font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+    font-weight: 300;
+    font-size: clamp(2.25rem, 1.7rem + 2.4vw, 3.5rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    color: var(--ink);
+  }
+
+  /* A sentence in the display face at reading size. */
+  .lead {
+    font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+    font-weight: 300;
+    font-size: clamp(1.375rem, 1.1rem + 1.1vw, 2rem);
+    line-height: 1.32;
+    letter-spacing: -0.01em;
+    text-wrap: pretty;
+    color: var(--ink);
+  }
+
+  .sectionTitle {
+    font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+    font-weight: 400;
+    font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    color: var(--ink);
+  }
+
+  /* A name in a list: a stage, a project question, a person. */
+  .itemTitle {
+    font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+    font-weight: 500;
+    font-size: clamp(1.25rem, 1.1rem + 0.4vw, 1.5rem);
+    line-height: 1.3;
+    letter-spacing: -0.005em;
+    text-wrap: balance;
+    color: var(--ink);
+  }
+
+  .intro {
+    font-size: 1.125rem;
+    line-height: 1.7;
+    text-wrap: pretty;
+    color: var(--graphite);
+  }
+  .body {
+    font-size: 1rem;
+    line-height: 1.75;
+    text-wrap: pretty;
+    color: var(--graphite);
+  }
+  /* Who, when, how many: plain sentences in a soft grey, never capitals. */
+  .meta {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    /* pencil lifted a quarter toward graphite: plain pencil dips under 4.5:1
+       where the band runs behind small type */
+    color: color-mix(in srgb, var(--pencil) 75%, var(--graphite));
+  }
+
+  /* Links in running content: sentence case, a violet underline that firms
+     up on hover. */
+  .textLink {
+    color: var(--ink);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.28em;
+    text-decoration-color: color-mix(in oklch, var(--band-title) 55%, transparent);
+    transition:
+      text-decoration-color 150ms,
+      text-decoration-thickness 150ms;
+  }
+  /* Footer links: no underline until asked. */
+  .quietLink {
+    display: inline-block;
+    padding-block: 6px;
+    color: var(--graphite);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.28em;
+    text-decoration-color: transparent;
+    transition:
+      color 150ms,
+      text-decoration-color 150ms;
+  }
+  .textLink:focus-visible,
+  .quietLink:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  @media (hover: hover) {
+    .textLink:hover {
+      text-decoration-color: var(--band-title);
+      text-decoration-thickness: 2px;
+    }
+    .quietLink:hover {
+      color: var(--ink);
+      text-decoration-color: var(--band-title);
+    }
+  }
+
+  /* ---------- the stage trail ---------- */
+
+  /* The five stages down a glowing crack. Phones: the crack runs down the
+     left edge with the stages to its right. Wide screens: it runs down the
+     middle and the stages alternate either side. */
+  .trailWrap {
+    --dot: 11px;
+    --dot-y: 0.8em; /* centre of an item title's first line */
+    --rail: 3.25rem; /* phones: room left of the text for the crack */
+    position: relative;
+  }
+  .trail {
+    position: relative;
+    display: grid;
+    row-gap: 3.5rem;
+    max-width: 40rem;
+  }
+  .trailStage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-left: var(--rail);
+  }
+  .trailStage .itemTitle {
+    font-size: 1.25rem;
+  }
+  .trailDot {
+    position: absolute;
+    z-index: 2;
+    left: 0;
+    top: calc(var(--dot-y) - var(--dot) / 2);
+    width: var(--dot);
+    height: var(--dot);
+    border-radius: var(--radius-full);
+    background: var(--band-title);
+  }
+  @media (max-width: 1023px) {
+    .trailDot {
+      left: 0.6rem;
+    }
+    .trail::before {
+      left: calc(0.6rem + var(--dot) / 2 - 0.75px);
+    }
+  }
+  /* Before the crack is built (and with no script at all) a plain line. */
+  .trail::before {
+    content: "";
+    position: absolute;
+    top: var(--dot-y);
+    bottom: 0;
+    left: calc(var(--dot) / 2 - 0.75px);
+    width: 1.5px;
+    background: color-mix(in oklch, var(--band-title) 60%, transparent);
+  }
+  .trailWrap[data-cracked] .trail::before {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .trail {
+      grid-template-columns: 1fr 9rem 1fr;
+      row-gap: 5rem;
+      max-width: 64rem;
+      margin-inline: auto;
+    }
+    .trail::before {
+      left: calc(50% - 0.75px);
+    }
+    .trailStage {
+      padding-left: 0;
+    }
+    .trailStage:nth-child(odd) {
+      grid-column: 1;
+      text-align: right;
+      align-items: flex-end;
+    }
+    .trailStage:nth-child(even) {
+      grid-column: 3;
+    }
+    /* Each stage's dot sits on the centre line, half the middle column away. */
+    .trailStage:nth-child(odd) .trailDot {
+      left: auto;
+      right: calc(-4.5rem - var(--dot) / 2);
+    }
+    .trailStage:nth-child(even) .trailDot {
+      left: calc(-4.5rem - var(--dot) / 2);
+    }
+  }
+
+  /* ----- the crack: depth comes from five layers ----- */
+
+  .crack {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .crack path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  /* Light spilling out onto the surface around the break. */
+  /* Colours are the backdrop stream's own: blue-violet at the edges,
+     deep violet in the body, bright violet at the heart. */
+  .crackHalo {
+    stroke: var(--band-edge-violet);
+    stroke-width: 16;
+    opacity: 0.5;
+  }
+  /* The gap: near-black, wider than the light inside it. */
+  .crackGap,
+  .splinterGap {
+    stroke: #06030c;
+  }
+  .crackGap {
+    stroke-width: 10;
+  }
+  /* The upper-left edge catching the light. */
+  .crackRim {
+    stroke: var(--lavender-deep);
+    stroke-width: 1.4;
+    opacity: 0.9;
+  }
+  /* Light from deep inside: violet glow and a white-hot seam. */
+  .crackGlow {
+    stroke: var(--lavender-deep);
+    stroke-width: 4;
+  }
+  .crackCore {
+    stroke: var(--violet);
+    stroke-width: 1;
+  }
+  .splinterGlow {
+    stroke: var(--violet);
+    filter: drop-shadow(0 0 3px var(--lavender-deep));
+  }
+  .crackTip {
+    fill: var(--violet);
+    opacity: 0;
+    filter: drop-shadow(0 0 4px var(--violet)) drop-shadow(0 0 12px var(--lavender-deep));
+    transition: opacity 0.2s;
+  }
+
+  /* ----- scrolling: hidden until the crack reaches each stage ----- */
+
+  .trailWrap[data-armed] .crack path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  .trailWrap[data-armed] .trailStage > :not(.trailDot) {
+    opacity: 0;
+    translate: 0 14px;
+    filter: blur(6px);
+    transition:
+      opacity 0.5s ease-out,
+      translate 0.6s cubic-bezier(0.2, 0.8, 0.2, 1),
+      filter 0.5s ease-out;
+  }
+  .trailWrap[data-armed] .trailStage[data-open] > :not(.trailDot) {
+    opacity: 1;
+    translate: none;
+    filter: none;
+  }
+  .trailWrap[data-armed] .trailStage > p {
+    transition-delay: 0.08s;
+  }
+  .trailWrap[data-armed] .trailDot {
+    background: var(--rule);
+    scale: 0.5;
+    transition:
+      background-color 0.3s,
+      scale 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .trailWrap[data-armed] .trailStage[data-open] .trailDot {
+    background: #fff;
+    scale: 1;
+    box-shadow:
+      0 0 0 3px color-mix(in oklch, var(--violet) 45%, transparent),
+      0 0 18px 3px var(--violet);
+    animation: stageFlash 0.7s ease-out;
+  }
+  @keyframes stageFlash {
+    0% {
+      box-shadow:
+        0 0 0 0 color-mix(in oklch, var(--violet) 80%, transparent),
+        0 0 34px 12px #fff;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .crackHalo {
+      animation: crackFlicker 2.8s ease-in-out infinite;
+    }
+  }
+  @keyframes crackFlicker {
+    0%,
+    100% {
+      opacity: 0.55;
+    }
+    40% {
+      opacity: 0.35;
+    }
+    55% {
+      opacity: 0.5;
+    }
+    70% {
+      opacity: 0.3;
+    }
+  }
+
+  /* ---------- surfaces ---------- */
+
+  /* A soft charcoal pool behind copy that sits on the band, so it reads at
+     the band's brightest without a hard box. */
+  .legible {
+    position: relative;
+  }
+  .legible::before {
+    content: "";
+    position: absolute;
+    inset: -32px -16px;
+    z-index: -1;
+    background: radial-gradient(closest-side, color-mix(in oklch, var(--paper) 78%, transparent), transparent);
+    pointer-events: none;
+  }
+  @media (min-width: 640px) {
+    .legible::before {
+      inset: -32px -48px;
+    }
+  }
+
+  /* Hero scroll cue: a label with a lime line that draws itself, then lets go. */
+  .panel {
+    background: var(--sheet);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-panel);
+  }
+
+  .skip {
+    position: absolute;
+    left: 16px;
+    top: 12px;
+    z-index: 50;
+    padding: 10px 14px;
+    border-radius: var(--radius-control);
+    background: var(--sheet);
+    color: var(--ink);
+    transform: translateY(-200%);
+  }
+  .skip:focus-visible {
+    transform: none;
+  }
+
+  /* ---------- backdrop ---------- */
+
+  /* The live WebGL layer; fades in once its first frame is drawn. */
+  .backdropCanvas {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.6s;
+  }
+  /* Static fallback and first paint: the trail of light as blurred glows along
+     the same lower-left → upper-right diagonal, under grain. */
+  .backdropHaze {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    overflow: hidden;
+    pointer-events: none;
+    background: var(--paper);
+  }
+  .backdropHaze::before {
+    content: "";
+    position: absolute;
+    inset: -20%;
+    background:
+      radial-gradient(26% 20% at 34% 66%, color-mix(in oklch, var(--violet) 40%, transparent), transparent 70%),
+      radial-gradient(28% 22% at 60% 42%, color-mix(in oklch, var(--violet) 30%, transparent), transparent 70%),
+      radial-gradient(36% 26% at 46% 55%, color-mix(in oklch, var(--band-edge-blue) 60%, transparent), transparent 72%),
+      radial-gradient(32% 26% at 76% 26%, color-mix(in oklch, var(--lavender-deep) 55%, transparent), transparent 70%);
+    filter: blur(40px);
+  }
+  .backdropHaze::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0.5;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ---------- reduced motion ---------- */
+
+  @media (prefers-reduced-motion: reduce) {
+    .actionButton,
+    .actionLink,
+    .actionLink::after {
+      transition: none;
+    }
+  }
+
+  /* ---------- print: paper, no light show ---------- */
+
+  @media print {
+    .backdropCanvas,
+    .backdropHaze,
+    .skip,
+    /* Printers drop backgrounds by default, so the lime button keeps its
+       shape with an ink outline, and links print as plain ink. */
+    .actionButton {
+      border: 1px solid var(--ink);
+    }
+    .actionLink {
+      color: var(--ink);
+    }
+  }
+}

@@ -40,3 +40,26 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# supabase local stack
+/supabase/.temp
+/supabase/.branches
+
+# browser automation scratch output
+/.playwright-mcp
+/.claude/tmp
+
+# private / local-only files (never publish)
+*.local.md
+/Prompts/
+/.superpowers/
+/.claude/settings.local.json
+/WhatsApp Image *.jpeg
+/docs/design-references/
+# third-party site capture used only as a local reference — not Propel's to publish
+/src/app/propagande/
+/src/components/propagande/
+/public/propagande/
+/scripts/*propagande*
+/scripts/check-charcoal-share.py
+/docs/research/

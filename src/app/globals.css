@@ -1,130 +1,287 @@
 @import "tailwindcss";
+@import "../styles/tokens.css";
 @import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
 
-/*
- * Propel brand theme — "Science to Solutions"
- * Primary: Propel royal blue (from brand flyer); neutral base otherwise.
- */
-
-:root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.546 0.245 262.881);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.951 0.026 236.824);
-  --accent-foreground: oklch(0.379 0.146 265.522);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.546 0.245 262.881);
-  --chart-1: oklch(0.546 0.245 262.881);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.546 0.245 262.881);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.546 0.245 262.881);
-}
-
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.623 0.214 259.815);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.282 0.091 267.935);
-  --accent-foreground: oklch(0.882 0.059 254.128);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.623 0.214 259.815);
-  --chart-1: oklch(0.623 0.214 259.815);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.623 0.214 259.815);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.623 0.214 259.815);
-}
-
 @theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Propel tokens (docs/DESIGN.md) */
+  --color-paper: var(--paper);
+  --color-sheet: var(--sheet);
+  --color-rule: var(--rule);
+  --color-smudge: var(--smudge);
+  --color-pencil: var(--pencil);
+  --color-graphite: var(--graphite);
+  --color-ink: var(--ink);
+  --color-highlighter: var(--highlighter);
+  --color-highlighter-ink: var(--highlighter-ink);
+  --color-action: var(--action);
+  --color-action-ink: var(--action-ink);
+  --color-lavender-deep: var(--lavender-deep);
+  --color-violet: var(--violet);
+  --shadow-glow: var(--glow);
+
+  --font-sans: var(--font-atkinson);
+  --font-display: var(--font-bricolage);
+  --font-mono: var(--font-plex-mono);
+
+  --radius-control: var(--radius-control);
+  --radius-panel: var(--radius-panel);
+
+  --text-xs: var(--text-xs);
+  --text-sm: var(--text-sm);
+  --text-md: var(--text-md);
+  --text-lg: var(--text-lg);
+  --text-xl: var(--text-xl);
+  --text-2xl: var(--text-2xl);
+  --text-3xl: var(--text-3xl);
+
+  /* shadcn/ui semantic tokens, remapped onto the Propel palette — never the
+     library's own oklch greys. Keeps every shadcn primitive on-brand without
+     per-component colour overrides. */
+  --color-background: var(--paper);
+  --color-foreground: var(--graphite);
+  --color-card: var(--sheet);
+  --color-card-foreground: var(--graphite);
+  --color-popover: var(--sheet);
+  --color-popover-foreground: var(--graphite);
+  --color-primary: var(--action);
+  --color-primary-foreground: var(--action-ink);
+  --color-secondary: var(--smudge);
+  --color-secondary-foreground: var(--graphite);
+  --color-muted: var(--smudge);
+  --color-muted-foreground: var(--pencil);
+  --color-accent: var(--smudge);
+  --color-accent-foreground: var(--graphite);
+  --color-destructive: #f08a8a;
+  --color-border: var(--rule);
+  --color-input: var(--rule);
+  --color-ring: var(--highlighter);
+  --radius: var(--radius-control);
+  /* DESIGN.md §4: exactly two radii exist in the whole product — 6px for
+     every control, 10px for every panel. No in-between sizes, so every
+     shadcn radius alias collapses onto one of the two. */
+  --radius-xs: var(--radius-control);
+  --radius-sm: var(--radius-control);
+  --radius-md: var(--radius-control);
+  --radius-lg: var(--radius-control);
+  --radius-xl: var(--radius-panel);
+  --radius-2xl: var(--radius-panel);
+  --radius-3xl: var(--radius-panel);
+  --radius-4xl: var(--radius-panel);
+  --color-sidebar: var(--paper);
+  --color-sidebar-foreground: var(--graphite);
+  --color-sidebar-primary: var(--action);
+  --color-sidebar-primary-foreground: var(--action-ink);
+  --color-sidebar-accent: var(--smudge);
+  --color-sidebar-accent-foreground: var(--graphite);
+  --color-sidebar-border: var(--rule);
+  --color-sidebar-ring: var(--highlighter);
+  --color-chart-1: var(--graphite);
+  --color-chart-2: var(--pencil);
+  --color-chart-3: var(--rule);
+  --color-chart-4: var(--smudge);
+  --color-chart-5: var(--highlighter);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+
+  html {
+    color-scheme: dark;
+  }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans;
+    font-size: var(--text-sm);
+    line-height: 26px;
+    /* Grain: a fixed, faint noise layer over the charcoal black. SVG
+       feTurbulence as a data URI — no image request, ~0.4KB. */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-attachment: fixed;
+  }
+
+  :focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* Public pages scroll smoothly to in-page links (#top, #main); the apps don't. */
+  @media (prefers-reduced-motion: no-preference) {
+    html:has([data-public]) {
+      scroll-behavior: smooth;
+    }
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+}
+
+/* The public backdrop redraws this word in WebGL; hide the DOM copy (it stays
+   in the page for layout, selection and screen readers). Unlayered on purpose:
+   it must beat the word's own text-colour utility, which is its no-WebGL look. */
+[data-gl-title] {
+  color: transparent;
+}
+
+/* Print: white paper (the tokens switch to a print palette in tokens.css),
+   none of the public pages' header/footer chrome, and the WebGL-drawn title
+   back as plain ink, since the canvas doesn't print. */
+@media print {
+  body {
+    background: #fff;
+    background-image: none;
+  }
+  .chrome {
+    display: none !important;
+  }
+  [data-gl-title] {
+    color: var(--ink);
+  }
+}
+
+/* The top bar: a glass island that floats off the page edges. Frosted
+   charcoal with a hairline rim and a lifted shadow, so content scrolling
+   underneath shows through, blurred. */
+.glass-island {
+  background: rgba(19, 19, 21, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 12px 32px -8px rgba(0, 0, 0, 0.55);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .glass-island {
+    background: rgba(19, 19, 21, 0.92);
+  }
+}
+
+/* The strip behind the floating top bar: whatever scrolls under it is
+   blurred, and the blur fades out downward instead of ending on a line. */
+.top-blur {
+  position: absolute;
+  inset: 0 0 -1.5rem 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(19, 19, 21, 0.7), rgba(19, 19, 21, 0));
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+
+@keyframes propel-slide-in {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes propel-rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+.propel-slide-in {
+  animation: propel-slide-in 0.5s 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.propel-rise {
+  animation: propel-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Loading screen: PROPEL launches letter by letter. Each letter rises from
+   below the screen, fast, then eases to rest in the middle (expo out) while
+   the white booster lines under it stretch, shorten and burn out. Letters
+   leave 0.3s apart; the last lands at 2.7s. */
+.propel-letter {
+  position: relative;
+  display: inline-block;
+  line-height: 1;
+  --slice-top: 70%;
+  --slice-end: 80%;
+  animation: propel-letter-rise 1.2s cubic-bezier(0.12, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i) * 0.3s);
+}
+/* The booster is a copy of the letter cut down to its bottom slice and
+   stretched downward, so the streaks fall exactly where the letter meets the
+   baseline. A fine vertical stripe mask turns that slice into lines, and a
+   fade lets the tail disappear. */
+.propel-booster {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  clip-path: inset(var(--slice-top) 0 0 0);
+  transform-origin: 50% var(--slice-top);
+  -webkit-mask-image:
+    repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 5px),
+    linear-gradient(to bottom, transparent var(--slice-top), #000 calc(var(--slice-top) + 1%), transparent var(--slice-end));
+  -webkit-mask-composite: source-in;
+  mask-image:
+    repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 5px),
+    linear-gradient(to bottom, transparent var(--slice-top), #000 calc(var(--slice-top) + 1%), transparent var(--slice-end));
+  mask-composite: intersect;
+  animation: propel-booster-burn 1.2s cubic-bezier(0.12, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i) * 0.3s);
+}
+@keyframes propel-letter-rise {
+  0% {
+    transform: translateY(calc(50vh + 1em));
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes propel-booster-burn {
+  0% {
+    transform: scaleY(9);
+    opacity: 1;
+  }
+  55% {
+    transform: scaleY(4);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 0;
+  }
+}
+
+/* The first-visit intro: the same launch, then the screen fades away at 3s. */
+.propel-intro {
+  animation: propel-intro-out 0.3s 2.7s ease-out both;
+}
+html[data-intro-seen] .propel-intro {
+  display: none;
+}
+@keyframes propel-intro-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .propel-slide-in,
+  .propel-rise,
+  .propel-letter,
+  .propel-booster {
+    animation: none;
+  }
+  .propel-booster,
+  .propel-intro {
+    display: none;
   }
 }

@@ -1,23 +1,24 @@
+import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
 
 /**
- * Supabase free-tier projects pause after 7 days without DB activity.
- * A GitHub Actions workflow hits this daily with the CRON_SECRET.
+ * Daily ping from .github/workflows/supabase-keepalive.yml so the free-tier
+ * Supabase project never auto-pauses. Requires `Authorization: Bearer
+ * <CRON_SECRET>`; anything else gets a 401.
  */
-export async function GET(request: Request) {
-  const auth = request.headers.get("authorization");
-  if (!process.env.CRON_SECRET || auth !== `Bearer ${process.env.CRON_SECRET}`) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+export async function GET(req: Request) {
+  const secret = process.env.CRON_SECRET;
+  const given = req.headers.get("authorization") ?? "";
+  const expected = `Bearer ${secret}`;
+  const ok =
+    !!secret &&
+    given.length === expected.length &&
+    timingSafeEqual(Buffer.from(given), Buffer.from(expected));
+  if (!ok) return NextResponse.json({ ok: false }, { status: 401 });
 
-  const supabase = createAdminClient();
-  const { error } = await supabase
-    .from("profiles")
-    .select("id", { count: "exact", head: true });
-
-  if (error) {
-    return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
-  }
-  return NextResponse.json({ ok: true, at: new Date().toISOString() });
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("list_public_projects");
+  if (error) return NextResponse.json({ ok: false }, { status: 500 });
+  return NextResponse.json({ ok: true });
 }

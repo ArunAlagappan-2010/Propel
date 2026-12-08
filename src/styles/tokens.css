@@ -1,0 +1,86 @@
+/*
+  Propel design tokens — source of truth for colour, type, space, shape.
+  See docs/DESIGN.md. No hard-coded colours, sizes or fonts in components —
+  use these custom properties (directly, or via the Tailwind @theme mapping
+  in src/app/globals.css) instead.
+*/
+
+:root {
+  /* Colour — 60-30-10: charcoal black (60%) · grey text and trim (30%) ·
+     violet + lime (10%). One dark, grainy theme everywhere (DESIGN.md §2).
+     Token names are kept from the original palette so every component keeps
+     working: paper/sheet/smudge/rule = charcoal surfaces, graphite/ink/pencil
+     = grey text and trim, highlighter = violet ("you are here / next" —
+     accents only, never a large fill), action = lime (buttons). */
+  --paper: #131315; /* charcoal black — page background */
+  --sheet: #1b1b1f; /* cards and panels */
+  --smudge: #232328; /* hover, quiet fills */
+  --rule: #34343b; /* borders */
+  --pencil: #9a9ca8; /* secondary text */
+  --graphite: #d4d6dd; /* body text */
+  --ink: #f2f3f6; /* headings, strongest text */
+  /* Highlighter lime: the complement of the band's violet, and the notebook's
+     highlighter from Propel's first concept. One flat colour — buttons and
+     small "you are here" marks only. */
+  --action: #d4f25c;
+  --action-ink: #131315; /* text on lime */
+  --highlighter: #a970ff; /* violet, light tint — accent text and small marks */
+  --highlighter-ink: #131315; /* text on violet */
+  --violet: #8b3dff; /* vivid violet — glows only (fails contrast as text) */
+  --lavender-deep: #5b1fc4; /* violet in shadow, gradients in 3D */
+  /* Public-page backdrop (read by the WebGL shader at runtime): the band's
+     falloff blends blue → violet into the charcoal; the hero word is purple. */
+  --band-edge-blue: #1f2f8c;
+  --band-edge-violet: #401a92;
+  --band-title: #b37aff;
+  --glow: 0 0 0 1px rgb(139 61 255 / 0.55), 0 0 28px -4px rgb(139 61 255 / 0.55); /* one key action per screen */
+
+  /* Spacing scale (px) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Radius */
+  --radius-control: 6px;
+  --radius-panel: 10px;
+  --radius-full: 9999px;
+
+  /* Type scale (ratio 1.25, base 16px) */
+  --text-xs: 13px;
+  --text-sm: 16px;
+  --text-md: 20px;
+  --text-lg: 25px;
+  --text-xl: 31px;
+  --text-2xl: 39px;
+  --text-3xl: 49px;
+
+  /* Motion */
+  --motion-fade: 150ms;
+
+  /* Focus */
+  --focus-ring: 2px solid var(--highlighter);
+  --focus-offset: 2px;
+}
+
+/* Print: the same tokens, inked for white paper. Surfaces go white and text
+   goes black, so anything built on the tokens prints legibly — including the
+   charcoal pools behind copy, which turn white and vanish. */
+@media print {
+  :root {
+    color-scheme: light;
+    --paper: #fff;
+    --sheet: #fff;
+    --smudge: #f2f2f2;
+    --rule: #b4b4b4;
+    --pencil: #555;
+    --graphite: #222;
+    --ink: #000;
+    --highlighter: #5b1fc4;
+    --band-title: #000;
+  }
+}

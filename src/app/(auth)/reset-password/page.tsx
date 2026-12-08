@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
-import { ResetPasswordForm } from "@/components/auth/reset-password-form";
+import { FormFrame } from "@/components/public/form-frame";
+import { ResetPasswordForm } from "./reset-password-form";
 
-export const metadata: Metadata = { title: "Set new password" };
+export const metadata: Metadata = { title: "Reset password — Propel" };
 
 export default function ResetPasswordPage() {
-  return <ResetPasswordForm />;
+  return (
+    <FormFrame>
+      <ResetPasswordForm />
+    </FormFrame>
+  );
 }

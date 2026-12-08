@@ -1,51 +1,64 @@
-# Propel — Science to Solutions
+# Propel
 
-Platform for **Propel**, a student-led nonprofit bridging gaps in access to
-education. Our first initiative, **Innovation Tank**, is a week-long program
-where grade 8–9 students in underprivileged schools learn to identify
-real-world problems, research solutions, prototype, and pitch to industry
-specialists — with cash prizes for the top teams.
+A free platform where students do real research projects together in small, permanent teams,
+guided by mentors, finishing with a public Showcase Day and a verified portfolio.
 
-This repo contains the public website and the Propel platform:
+Read first: `docs/ARCHITECTURE.md`, `docs/DESIGN.md`, `docs/DECISIONS.md`, `docs/PLAN.md`.
 
-- **Public site** — mission, program details, contact
-- **Community** — categorized discussion boards for students and mentors
-- **Mentor booking** — schedule sessions with automatic Google Meet links (Cal.com)
-- **Chat** — realtime student ↔ mentor messaging (Supabase Realtime)
-- **Progress tracking** — project milestones, mentor rubric scores, engagement stats
+## Status
 
-## Stack
+Phases 1–3 are built against a live Supabase project (not just written): foundation/design
+system, accounts (signup, age branch, parental consent, mentor apply, admin TOTP 2FA, route
+guard), and onboarding + cohorts (4-screen profile, cohort lifecycle, enrolment). Phases 4–10
+(team builder, team space, weekly rhythm, mentors portal, learn, showcase/portfolio/certificates,
+PWA/3D/polish/deploy) are not started. Two infra items need you before the next phase: Supabase's
+"Confirm email" setting (or custom SMTP) for signup to work for non-team-member addresses, and
+authorizing this session's Vercel access so deployment can happen. See `docs/PLAN.md` for the
+full state.
 
-Next.js (App Router) · TypeScript · Tailwind CSS v4 · shadcn/ui ·
-Supabase (Postgres / Auth / Realtime) · Resend · Cal.com · Vercel
-
-## Local development
+## Running locally
 
 ```bash
 npm install
-cp .env.example .env.local   # fill in Supabase + Resend keys
 npm run dev
 ```
 
-## Going live
+Open http://localhost:3000. Without a `.env.local`, the app renders fully but the Supabase
+middleware no-ops (no session, no auth) — enough to work on design-system and layout changes.
 
-Follow **[docs/SETUP.md](docs/SETUP.md)** — a step-by-step guide for the
-founders covering Supabase, Resend SMTP, Vercel, Cal.com webhooks, the
-keep-alive cron, first-admin promotion, and an end-to-end verification
-checklist.
+## Configuring Supabase
 
-Other docs:
-- [docs/data-model.md](docs/data-model.md) — tables, RLS, and deliberate decisions
-- [docs/content-plan.md](docs/content-plan.md) — copy sources + items needing founder review
-- [docs/attribution.md](docs/attribution.md) — third-party licenses
-- [AGENTS.md](AGENTS.md) — project conventions and security invariants
+1. Create a project at https://supabase.com, or run the local stack with the Supabase CLI
+   (`npx supabase start` — requires Docker).
+2. Copy `.env.example` to `.env.local` and fill in `NEXT_PUBLIC_SUPABASE_URL` and
+   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (Settings → API in the Supabase dashboard), plus
+   `SUPABASE_SECRET_KEY` for server-only admin actions.
+3. Link the CLI to your project and push the migrations in `supabase/migrations/`:
+   ```bash
+   npx supabase login
+   npx supabase link --project-ref <your-project-ref>
+   npx supabase db push
+   ```
+4. Generate types to replace the placeholder at `src/lib/supabase/types.ts`:
+   ```bash
+   npx supabase gen types typescript --linked > src/lib/supabase/types.ts
+   ```
 
-## Founders
+Every permission is enforced in Postgres RLS (see the policies in
+`supabase/migrations/`) — the app and middleware are convenience only, never the source of truth.
 
-Vairavan Subramanian · Advaith Vinodh
+## Configuring the other services
 
-📞 +91 7994326054
+These aren't wired into the app yet (later build phases — see `docs/PLAN.md`); `.env.example`
+reserves the variable names so each phase just fills them in:
 
-## License
+- **Google Meet links** (check-ins, office hours, Showcase Day): a Google service account with
+  Calendar API access.
+- **Mux** (skill lesson video): a Mux account's API token ID/secret.
+- **Resend** (transactional email, weekly digest): a Resend API key and a verified from-address.
+- **Web Push** (installable PWA notifications): a VAPID key pair (`npx web-push generate-vapid-keys`).
 
-[MIT](LICENSE)
+## Deploying
+
+Target is Vercel (app) + Supabase cloud (database/auth/storage/realtime). Deployment steps will
+be documented here once Phase 10 (`docs/PLAN.md`) sets up CI and the production project.

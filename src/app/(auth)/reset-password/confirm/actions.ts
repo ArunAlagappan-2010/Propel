@@ -19,6 +19,15 @@ export async function confirmPasswordResetAction(
   if (!parsed.success) return { fieldErrors: parsed.error.flatten().fieldErrors };
 
   const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    return {
+      error:
+        "This reset link has expired or was opened in a different browser. Request a new link from the same browser and try again.",
+    };
+  }
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
   if (error) return { error: error.message };
 

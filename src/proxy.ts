@@ -15,6 +15,7 @@ const PUBLIC_PREFIXES = [
   "/signup",
   "/login",
   "/reset-password",
+  "/auth/confirm",
   "/consent",
   "/consent-pending",
   "/mentor/apply",

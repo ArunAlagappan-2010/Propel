@@ -23,7 +23,7 @@ export async function requestPasswordResetAction(
 
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-    redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/reset-password/confirm`,
+    redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/confirm?next=/reset-password/confirm`,
   });
   // Don't reveal whether the email exists either way — always report sent.
   if (error) console.error("[reset-password]", error.message);

@@ -1189,12 +1189,9 @@ export type Database = {
         Args: { p_approve: boolean; p_token: string }
         Returns: Database["public"]["Enums"]["consent_status"]
       }
-      expire_stale_consents: {
+      delete_unanswered_consents: {
         Args: Record<PropertyKey, never>
-        Returns: {
-          action: string
-          student_id: string
-        }[]
+        Returns: number
       }
       get_consent_request_summary: {
         Args: { p_token: string }

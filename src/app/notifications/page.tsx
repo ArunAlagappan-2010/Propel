@@ -1,3 +1,4 @@
+import { LocalTime } from "@/components/local-time";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
@@ -51,7 +52,7 @@ export default async function NotificationsPage() {
               <span aria-hidden className={`mt-2 size-2 shrink-0 rounded-full ${n.read_at ? "bg-rule" : "bg-highlighter"}`} />
               <span>
                 <span className="block text-sm text-ink">{TEXT[n.type] ?? n.type.replaceAll("_", " ")}</span>
-                <span className="text-pencil text-xs">{new Date(n.created_at).toLocaleString()}</span>
+                <span className="text-pencil text-xs"><LocalTime at={n.created_at} /></span>
                 {!n.read_at && <span className="sr-only"> (unread)</span>}
               </span>
             </Link>

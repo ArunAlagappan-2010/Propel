@@ -1,10 +1,12 @@
+import { LocalTime } from "@/components/local-time";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { requireStudent } from "@/lib/auth/session";
 import { getMyTeamId } from "@/lib/team/data";
 import { saveShowcaseSlotAction } from "@/lib/actions/student";
-import { ActionForm, Field, inputClass } from "@/components/forms/action-form";
+import { Field, inputClass } from "@/components/forms/action-form";
+import { UploadForm } from "@/components/forms/upload-form";
 import { PageHeader, Panel, EmptyState } from "@/components/layout/app-shell";
 
 export const metadata: Metadata = { title: "Showcase — Propel" };
@@ -60,7 +62,11 @@ export default async function StudentShowcasePage() {
         <>
           <Panel title="Showcase Day">
             <p className="text-sm text-graphite">
-              {start ? start.toLocaleString([], { dateStyle: "full", timeStyle: "short" }) : "Date to be announced"}
+              {showcase.starts_at ? (
+                <LocalTime at={showcase.starts_at} options={{ dateStyle: "full", timeStyle: "short" }} />
+              ) : (
+                "Date to be announced"
+              )}
             </p>
             {showcase.meeting_url && (
               <a href={showcase.meeting_url} target="_blank" rel="noreferrer" className="text-sm text-highlighter hover:underline">
@@ -79,10 +85,10 @@ export default async function StudentShowcasePage() {
                   </span>
                   {start && (
                     <span className="text-pencil text-xs">
-                      {new Date(start.getTime() + i * SLOT_MINUTES * 60_000).toLocaleTimeString([], {
-                        hour: "numeric",
-                        minute: "2-digit",
-                      })}
+                      <LocalTime
+                        at={new Date(start.getTime() + i * SLOT_MINUTES * 60_000).toISOString()}
+                        options={{ hour: "numeric", minute: "2-digit" }}
+                      />
                     </span>
                   )}
                 </li>
@@ -93,7 +99,15 @@ export default async function StudentShowcasePage() {
 
           {mySlot && project && teamId && (
             <Panel title="Your team's submission">
-              <ActionForm action={saveShowcaseSlotAction} submitLabel="Save" successMessage="Saved">
+              <UploadForm
+                action={saveShowcaseSlotAction}
+                projectId={project.id}
+                fileField="slides"
+                maxMb={30}
+                pathPrefix="showcase-"
+                submitLabel="Save"
+                successMessage="Saved"
+              >
                 <input type="hidden" name="showcaseId" value={showcase.id} />
                 <input type="hidden" name="teamId" value={teamId} />
                 <input type="hidden" name="projectId" value={project.id} />
@@ -107,7 +121,7 @@ export default async function StudentShowcasePage() {
                 >
                   <input id="slides" name="slides" type="file" className="text-sm text-graphite" />
                 </Field>
-              </ActionForm>
+              </UploadForm>
             </Panel>
           )}
         </>

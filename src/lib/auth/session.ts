@@ -42,6 +42,7 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
 export async function requireStudent(): Promise<Viewer> {
   const viewer = await getViewer();
   if (!viewer) redirect("/login");
+  if (viewer.status === "suspended") redirect("/login?suspended=1");
   if (viewer.role !== "student") redirect(viewer.role === "admin" ? "/admin" : "/mentor");
   if (viewer.status === "consent_pending") redirect("/consent-pending");
   const supabase = await createClient();
@@ -58,6 +59,7 @@ export async function requireStudent(): Promise<Viewer> {
 export async function requireMentor(): Promise<Viewer> {
   const viewer = await getViewer();
   if (!viewer) redirect("/mentor/login");
+  if (viewer.status === "suspended") redirect("/login?suspended=1");
   if (viewer.role === "admin") return viewer;
   if (viewer.role !== "mentor") redirect("/app");
   const supabase = await createClient();

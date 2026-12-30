@@ -15,6 +15,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  async redirects() {
+    // The page's old name; links to it are already out there.
+    return [{ source: "/how-it-works", destination: "/innovation-tank", permanent: true }];
+  },
   // Nearly every route in Propel is per-user and auth-gated (reads cookies /
   // Supabase session on every request), so Cache Components' static-by-default
   // model fights the grain of this app — e.g. Supabase's own token-expiry

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { STAGES } from "@/components/landing/stages";
+import type { Stage } from "@/components/landing/stages";
 import { buildCrack, type Crack, type Pt } from "./crack-geometry";
 import s from "./public.module.css";
 
@@ -14,8 +14,8 @@ const TIP_AT = 0.62;
 type Shape = Crack & { w: number; h: number; stops: Pt[] };
 
 /**
- * The five stages every project moves through, joined top to bottom by a
- * glowing crack with depth: a dark fissure, a lit rim, and light from inside.
+ * A list of stages joined top to bottom by a nearly straight glowing crack
+ * with depth: a dark fissure, a lit rim, and light from inside.
  * The crack grows as you scroll down and closes as you scroll back up; each
  * stage stays hidden until the crack reaches its dot. On wide screens the
  * stages alternate either side of the crack; on phones they sit to its right.
@@ -24,7 +24,13 @@ type Shape = Crack & { w: number; h: number; stops: Pt[] };
  * With reduced motion the crack is drawn whole and nothing is hidden.
  * The order is real, so it is an ordered list.
  */
-export function StageTrail({ headingLevel = 3 }: { headingLevel?: 2 | 3 }) {
+export function StageTrail({
+  stages: items,
+  headingLevel = 3,
+}: {
+  stages: readonly Stage[];
+  headingLevel?: 2 | 3;
+}) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const wrap = useRef<HTMLDivElement>(null);
   const [shape, setShape] = useState<Shape | null>(null);
@@ -41,7 +47,7 @@ export function StageTrail({ headingLevel = 3 }: { headingLevel?: 2 | 3 }) {
       });
       if (stops.length < 2) return;
       const wide = window.matchMedia("(min-width: 1024px)").matches;
-      const crack = wide ? buildCrack(stops, 64, 12) : buildCrack(stops, 14, 5);
+      const crack = wide ? buildCrack(stops, 34, 4) : buildCrack(stops, 10, 2);
       setShape({ ...crack, w: box.width, h: box.height, stops });
     };
     measure();
@@ -174,11 +180,11 @@ export function StageTrail({ headingLevel = 3 }: { headingLevel?: 2 | 3 }) {
         </svg>
       )}
       <ol className={s.trail}>
-        {STAGES.map((stage, i) => (
+        {items.map((stage, i) => (
           <li key={stage.name} data-stage className={s.trailStage} style={{ gridRow: i + 1 }}>
             <span data-dot className={s.trailDot} aria-hidden />
             <Heading className={s.itemTitle}>{stage.name}</Heading>
-            <p className={s.body}>{stage.blurb}</p>
+            {stage.blurb && <p className={s.body}>{stage.blurb}</p>}
           </li>
         ))}
       </ol>

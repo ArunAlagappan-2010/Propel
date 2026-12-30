@@ -1,6 +1,6 @@
 /**
- * Geometry for the stage crack: a jagged fissure running down through one
- * point per stage, with splinters branching off to the sides. Built in pixel
+ * Geometry for the stage crack: a gently uneven fissure running down through
+ * one point per stage, with one short splinter between each pair. Built in pixel
  * space from the stages' measured positions, so it always lands on the dots.
  *
  * Seeded, so the same layout always cracks the same way.
@@ -21,21 +21,21 @@ function rng(seed: number) {
 const path = (pts: Pt[]) =>
   pts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" ");
 
-/** One jagged stretch between two stops: kinks every ~22px, now and then a sharp one. */
+/** One stretch between two stops: a soft kink every ~48px, never a sharp one. */
 function jag(a: Pt, b: Pt, rand: () => number, amp: number): Pt[] {
   const dx = b[0] - a[0];
   const dy = b[1] - a[1];
   const len = Math.hypot(dx, dy) || 1;
   const nx = -dy / len;
   const ny = dx / len;
-  const kinks = Math.max(3, Math.round(len / 22));
+  const kinks = Math.max(3, Math.round(len / 48));
   const pts: Pt[] = [a];
   for (let i = 1; i <= kinks; i++) {
     const t = (i + (rand() - 0.5) * 0.6) / (kinks + 1);
     const side = i % 2 ? 1 : -1;
     // Ease the offset to nothing near each stop so the crack meets the dot.
     const taper = Math.sin(Math.PI * t);
-    const off = side * amp * taper * (0.35 + rand() * (rand() > 0.82 ? 1.9 : 0.85));
+    const off = side * amp * taper * (0.4 + rand() * 0.6);
     pts.push([a[0] + dx * t + nx * off, a[1] + dy * t + ny * off]);
   }
   pts.push(b);
@@ -64,7 +64,7 @@ function splinter(from: Pt, angle: number, length: number, rand: () => number): 
  *               reach the stage text
  * @param amp    how far the crack zigzags either side of a straight line
  */
-export function buildCrack(stops: Pt[], reach: number, amp = 12, seed = 1607): Crack {
+export function buildCrack(stops: Pt[], reach: number, amp = 4, seed = 1607): Crack {
   const rand = rng(seed);
   const segments: string[] = [];
   const splinters: Splinter[] = [];
@@ -73,26 +73,17 @@ export function buildCrack(stops: Pt[], reach: number, amp = 12, seed = 1607): C
     const pts = jag(stops[k], stops[k + 1], rand, amp);
     segments.push(path(pts));
 
-    const count = Math.max(3, Math.round((pts.length - 2) / 2.5));
-    for (let j = 0; j < count; j++) {
-      const idx = 1 + Math.floor(((j + 0.5) / count) * (pts.length - 2));
-      const right = (j + k) % 2 === 0;
-      // Sideways, tilted downward, the way a crack runs as it spreads.
-      const base = right ? 0.35 + rand() * 0.5 : Math.PI - 0.35 - rand() * 0.5;
-      const len = reach * (0.45 + rand() * 0.55);
-      const main = splinter(pts[idx], base, len, rand);
-      const at = idx / (pts.length - 1);
-      splinters.push({ segment: k, at, d: path(main), width: 1.6 });
-      if (rand() > 0.35) {
-        const mid = main[Math.min(2, main.length - 1)];
-        splinters.push({
-          segment: k,
-          at: Math.min(0.97, at + 0.1),
-          d: path(splinter(mid, base + (right ? 0.7 : -0.7), len * 0.45, rand)),
-          width: 0.9,
-        });
-      }
-    }
+    const idx = Math.round((0.35 + rand() * 0.3) * (pts.length - 1));
+    const right = k % 2 === 0;
+    // Sideways, tilted downward, the way a crack runs as it spreads.
+    const angle = right ? 0.35 + rand() * 0.5 : Math.PI - 0.35 - rand() * 0.5;
+    const length = reach * (0.6 + rand() * 0.4);
+    splinters.push({
+      segment: k,
+      at: idx / (pts.length - 1),
+      d: path(splinter(pts[idx], angle, length, rand)),
+      width: 1.2,
+    });
   }
   return { segments, splinters };
 }

@@ -1,5 +1,5 @@
-import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
+import { isCronRequest } from "@/lib/cron-auth";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -8,14 +8,7 @@ import { createClient } from "@/lib/supabase/server";
  * <CRON_SECRET>`; anything else gets a 401.
  */
 export async function GET(req: Request) {
-  const secret = process.env.CRON_SECRET;
-  const given = req.headers.get("authorization") ?? "";
-  const expected = `Bearer ${secret}`;
-  const ok =
-    !!secret &&
-    given.length === expected.length &&
-    timingSafeEqual(Buffer.from(given), Buffer.from(expected));
-  if (!ok) return NextResponse.json({ ok: false }, { status: 401 });
+  if (!isCronRequest(req)) return NextResponse.json({ ok: false }, { status: 401 });
 
   const supabase = await createClient();
   const { error } = await supabase.rpc("list_public_projects");

@@ -109,6 +109,19 @@
     outline-offset: var(--focus-offset);
   }
 
+  /* Very wide monitors: the public pages are sized in rem, so they grow
+     instead of leaving small text in a corner. */
+  @media (min-width: 1920px) {
+    html:has([data-public]) {
+      font-size: 125%;
+    }
+  }
+  @media (min-width: 2560px) {
+    html:has([data-public]) {
+      font-size: 150%;
+    }
+  }
+
   /* Public pages scroll smoothly to in-page links (#top, #main); the apps don't. */
   @media (prefers-reduced-motion: no-preference) {
     html:has([data-public]) {
@@ -200,15 +213,15 @@
 /* Loading screen: PROPEL launches letter by letter. Each letter rises from
    below the screen, fast, then eases to rest in the middle (expo out) while
    the white booster lines under it stretch, shorten and burn out. Letters
-   leave 0.3s apart; the last lands at 2.7s. */
+   leave 0.07s apart; the last lands at 0.9s. */
 .propel-letter {
   position: relative;
   display: inline-block;
   line-height: 1;
   --slice-top: 70%;
   --slice-end: 80%;
-  animation: propel-letter-rise 1.2s cubic-bezier(0.12, 0.8, 0.2, 1) both;
-  animation-delay: calc(var(--i) * 0.3s);
+  animation: propel-letter-rise 0.55s cubic-bezier(0.12, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i) * 0.07s);
 }
 /* The booster is a copy of the letter cut down to its bottom slice and
    stretched downward, so the streaks fall exactly where the letter meets the
@@ -228,8 +241,8 @@
     repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 5px),
     linear-gradient(to bottom, transparent var(--slice-top), #000 calc(var(--slice-top) + 1%), transparent var(--slice-end));
   mask-composite: intersect;
-  animation: propel-booster-burn 1.2s cubic-bezier(0.12, 0.8, 0.2, 1) both;
-  animation-delay: calc(var(--i) * 0.3s);
+  animation: propel-booster-burn 0.55s cubic-bezier(0.12, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i) * 0.07s);
 }
 @keyframes propel-letter-rise {
   0% {
@@ -259,12 +272,11 @@
   }
 }
 
-/* The first-visit intro: the same launch, then the screen fades away at 3s. */
+/* Plays on every full page load and is gone at 1.15s. Moving between pages
+   inside the site doesn't replay it. It never blocks a click. */
 .propel-intro {
-  animation: propel-intro-out 0.3s 2.7s ease-out both;
-}
-html[data-intro-seen] .propel-intro {
-  display: none;
+  pointer-events: none;
+  animation: propel-intro-out 0.2s 0.95s ease-out both;
 }
 @keyframes propel-intro-out {
   to {

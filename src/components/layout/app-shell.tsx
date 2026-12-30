@@ -68,7 +68,7 @@ export async function AppShell({
               </form>
             </div>
           </div>
-          <div className="overflow-x-auto px-2 pb-2 md:hidden">
+          <div className="overflow-x-auto px-2 pb-2 [scrollbar-width:none] md:hidden">
             <NavLinks items={nav} />
           </div>
         </div>

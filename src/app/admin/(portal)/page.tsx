@@ -1,3 +1,4 @@
+import { LocalTime } from "@/components/local-time";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
@@ -96,7 +97,7 @@ export default async function AdminOverview() {
             {(unanswered.data ?? []).map((q) => (
               <li key={q.id} className="text-graphite">
                 {q.teams?.name}: {q.subject}
-                <span className="text-pencil text-xs"> · {new Date(q.created_at).toLocaleString()}</span>
+                <span className="text-pencil text-xs"> · <LocalTime at={q.created_at} /></span>
               </li>
             ))}
             {!unanswered.data?.length && <EmptyState>No question has waited a day.</EmptyState>}
@@ -113,7 +114,7 @@ export default async function AdminOverview() {
               <li key={r.id} className="min-w-0">
                 <p className="text-pencil text-xs">
                   {r.target_type.replace("_", " ")} reported by {names.get(r.reporter_id)?.name ?? "a user"} ·{" "}
-                  {new Date(r.created_at).toLocaleString()}
+                  <LocalTime at={r.created_at} />
                 </p>
                 <p className="mt-1 text-sm text-ink">{target?.body ?? "(deleted)"}</p>
                 {r.reason && <p className="text-pencil mt-1 text-xs">Reason: {r.reason}</p>}

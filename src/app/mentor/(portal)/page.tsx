@@ -1,3 +1,4 @@
+import { LocalTime } from "@/components/local-time";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
@@ -115,7 +116,7 @@ export default async function MentorHome() {
             {upcoming.map((c) => (
               <li key={c.id} className="text-graphite">
                 {teamName.get(c.team_id)} ·{" "}
-                {new Date(c.scheduled_at).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })}
+                <LocalTime at={c.scheduled_at} options={{ weekday: "short", hour: "numeric", minute: "2-digit" }} />
               </li>
             ))}
             {!upcoming.length && <EmptyState>None scheduled.</EmptyState>}

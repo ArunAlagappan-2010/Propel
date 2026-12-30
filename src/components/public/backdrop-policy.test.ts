@@ -8,6 +8,7 @@ import {
   backdropMode,
   bandSeconds,
   bandStrength,
+  frameDue,
   shouldRender,
   wakeEnabled,
 } from "./backdrop-policy.ts";
@@ -61,4 +62,11 @@ test("the band clock starts at the first call and keeps running", () => {
   const t0 = 123456;
   assert.equal(bandSeconds(t0), 0);
   assert.equal(bandSeconds(t0 + 1500), 1.5);
+});
+
+test("frames are halved only while nothing is moving", () => {
+  assert.equal(frameDue(16, 5000, false), false);
+  assert.equal(frameDue(33, 5000, false), true);
+  assert.equal(frameDue(8, 100, false), true, "pointer or scroll just moved");
+  assert.equal(frameDue(8, 5000, true), true, "ink is still fading");
 });

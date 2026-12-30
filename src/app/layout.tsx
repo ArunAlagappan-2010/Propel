@@ -3,8 +3,8 @@ import {
   Bricolage_Grotesque,
   Atkinson_Hyperlegible_Next,
   IBM_Plex_Mono,
+  Syne,
 } from "next/font/google";
-import Script from "next/script";
 import { PropelLaunch } from "@/components/brand/logo-loader";
 import "./globals.css";
 
@@ -25,6 +25,14 @@ const plexMono = IBM_Plex_Mono({
   variable: "--font-plex-mono",
   subsets: ["latin"],
   weight: ["400"],
+  // Only the signed-in portals use it, so public pages don't preload it.
+  preload: false,
+});
+
+const syne = Syne({
+  variable: "--font-syne",
+  subsets: ["latin"],
+  weight: ["700"],
 });
 
 export const metadata: Metadata = {
@@ -38,13 +46,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${bricolage.variable} ${atkinson.variable} ${plexMono.variable} h-full antialiased`}
+      className={`${bricolage.variable} ${atkinson.variable} ${plexMono.variable} ${syne.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        {/* Plays the intro only the first time this browser ever opens the site. */}
-        <Script id="propel-intro" strategy="beforeInteractive">
-          {`try{if(localStorage.getItem("propel-intro")){document.documentElement.setAttribute("data-intro-seen","")}else{localStorage.setItem("propel-intro","1")}}catch(e){}`}
-        </Script>
         <div
           aria-hidden
           className="propel-intro fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-paper px-4"

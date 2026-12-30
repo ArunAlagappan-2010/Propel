@@ -1,3 +1,4 @@
+import { LocalTime } from "@/components/local-time";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
@@ -154,11 +155,10 @@ export default async function StudentHome() {
               <p className="text-pencil text-xs">Next check-in</p>
               {upcoming ? (
                 <p className="text-graphite">
-                  {new Date(upcoming.scheduled_at).toLocaleString([], {
-                    weekday: "long",
-                    hour: "numeric",
-                    minute: "2-digit",
-                  })}
+                  <LocalTime
+                    at={upcoming.scheduled_at}
+                    options={{ weekday: "long", hour: "numeric", minute: "2-digit" }}
+                  />
                   {upcoming.meeting_url && (
                     <>
                       {" · "}

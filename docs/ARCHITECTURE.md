@@ -128,7 +128,7 @@ Student app: **6** items. Mentor app: **5**. Admin app: **7**.
 flowchart TD
     subgraph PUBLIC["Public"]
         L["/ landing"]
-        HOW["/how-it-works"]
+        HOW["/innovation-tank"]
         PRJ["/projects/[slug] - public project pages"]
         PF["/u/[username] - public portfolio"]
         SH["/showcase/[cycle] - showcase archive"]
@@ -685,7 +685,7 @@ propel/
 ├── src/
 │   ├── middleware.ts
 │   ├── app/
-│   │   ├── (public)/  landing, how-it-works, projects/[slug], u/[username], showcase/[cycle], consent/[token]
+│   │   ├── (public)/  landing, innovation-tank, about, projects/[slug], u/[username], showcase/[cycle], consent/[token]
 │   │   ├── (auth)/    signup, login, reset-password, consent-pending
 │   │   ├── app/       home, onboarding, team/[tab], mentors, learn, showcase, portfolio
 │   │   ├── mentor/    apply, login, status, (portal)/ home, teams, reviews, questions, office-hours

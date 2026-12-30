@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { isProjectPath } from "@/lib/upload";
 import type { Database } from "@/lib/supabase/types";
 
 /**
@@ -200,24 +201,16 @@ export async function deleteSourceAction(path: string, sourceId: string) {
 }
 
 // Files ----------------------------------------------------------------------
-const MAX_FILE_BYTES = 20 * 1024 * 1024;
-
+/** Records a file the browser has already put in Storage (see UploadForm). */
 export async function uploadFileAction(path: string, _prev: FormState, formData: FormData) {
   const projectId = String(formData.get("projectId") ?? "");
-  const file = formData.get("file");
-  if (!(file instanceof File) || file.size === 0) return { error: "Choose a file first" };
-  if (file.size > MAX_FILE_BYTES) return { error: "Files can be up to 20 MB" };
-  const safeName = file.name.replace(/[^\w.\-]+/g, "_").slice(-120);
-  const storagePath = `${projectId}/${Date.now()}-${safeName}`;
+  const storagePath = String(formData.get("storagePath") ?? "");
+  if (!isProjectPath(projectId, storagePath)) return { error: "Choose a file first" };
   const { supabase } = await userClient();
-  const { error: upErr } = await supabase.storage
-    .from("project-files")
-    .upload(storagePath, file, { contentType: file.type || undefined });
-  if (upErr) return { error: "Upload failed. Try again." };
   const { error } = await supabase
     .from("files")
     .insert({ project_id: projectId, storage_path: storagePath });
-  if (error) return { error: "Uploaded, but couldn't record it." };
+  if (error) return { error: "Couldn't save the file. Try again." };
   refresh(path);
   return { ok: true };
 }

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { Flag } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { postMessageAction, reportAction } from "@/lib/actions/team";
+import { LocalTime } from "@/components/local-time";
 import { Button } from "@/components/ui/button";
 import { inputClass } from "@/components/forms/action-form";
 
@@ -100,12 +101,11 @@ export function TeamChat({
                 <span className="font-medium text-graphite">
                   {m.author_id === viewerId ? "You" : (names[m.author_id] ?? "Teammate")}
                 </span>{" "}
-                <time className="text-pencil" dateTime={m.created_at}>
-                  {new Date(m.created_at).toLocaleString([], {
-                    dateStyle: "short",
-                    timeStyle: "short",
-                  })}
-                </time>
+                <LocalTime
+                  at={m.created_at}
+                  options={{ dateStyle: "short", timeStyle: "short" }}
+                  className="text-pencil"
+                />
               </p>
               <p className="text-sm whitespace-pre-wrap text-ink">{m.body}</p>
             </div>

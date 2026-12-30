@@ -9,7 +9,8 @@ import { isStrayAuthLink } from "@/lib/auth/confirm-link";
  */
 const PUBLIC_PREFIXES = [
   "/",
-  "/how-it-works",
+  "/innovation-tank",
+  "/about",
   "/projects",
   "/u",
   "/showcase",
@@ -27,7 +28,6 @@ const PUBLIC_PREFIXES = [
   "/api/certificates",
   "/api/cron",
   "/manifest.webmanifest",
-  "/propagande",
 ];
 
 function isPublic(pathname: string): boolean {

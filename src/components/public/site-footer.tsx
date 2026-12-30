@@ -17,9 +17,10 @@ export function SiteFooter() {
           </Link>
         </div>
         <nav aria-label="Footer" className="grid grid-cols-2 gap-x-10 sm:flex sm:flex-wrap sm:gap-x-8">
-          <QuietLink href="/how-it-works">How it works</QuietLink>
+          <QuietLink href="/innovation-tank">Innovation Tank</QuietLink>
           <QuietLink href="/projects">Projects</QuietLink>
           <QuietLink href="/showcase">Showcase</QuietLink>
+          <QuietLink href="/about">About us</QuietLink>
           <QuietLink href="/mentor/apply">Become a mentor</QuietLink>
           <QuietLink href="/login">Log in</QuietLink>
         </nav>

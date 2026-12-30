@@ -1,3 +1,4 @@
+import { LocalTime } from "@/components/local-time";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { getNames, requireStudent } from "@/lib/auth/session";
@@ -114,7 +115,7 @@ export default async function StudentMentorsPage() {
             {(hours ?? []).map((h) => (
               <li key={h.id}>
                 <p className="text-graphite">
-                  {new Date(h.starts_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}
+                  <LocalTime at={h.starts_at} />
                 </p>
                 <p className="text-pencil text-xs">
                   {names.get(h.mentor_id)?.name ?? "Mentor"}

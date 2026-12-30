@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { isProjectPath } from "@/lib/upload";
 import type { FormState } from "./team";
 
 async function userClient() {
@@ -83,16 +84,10 @@ export async function saveShowcaseSlotAction(_prev: FormState, formData: FormDat
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const { supabase } = await userClient();
 
-  let slidesPath: string | undefined;
-  const file = formData.get("slides");
-  if (file instanceof File && file.size > 0) {
-    if (file.size > 30 * 1024 * 1024) return { error: "Slides can be up to 30 MB" };
-    const safe = file.name.replace(/[^\w.\-]+/g, "_").slice(-100);
-    slidesPath = `${parsed.data.projectId}/showcase-${Date.now()}-${safe}`;
-    const { error: upErr } = await supabase.storage
-      .from("project-files")
-      .upload(slidesPath, file, { contentType: file.type || undefined });
-    if (upErr) return { error: "Couldn't upload the slides." };
+  // The browser has already put the slides in Storage (see UploadForm).
+  const slidesPath = String(formData.get("storagePath") ?? "");
+  if (slidesPath && !isProjectPath(parsed.data.projectId, slidesPath)) {
+    return { error: "Couldn't upload the slides." };
   }
 
   const { error } = await supabase

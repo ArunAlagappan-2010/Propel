@@ -40,7 +40,7 @@ export default async function ShowcaseArchive() {
           <div className="flex max-w-[34rem] flex-col gap-3">
             <p className={s.intro}>The first Showcase Day is coming up.</p>
             <p className={s.body}>
-              <TextLink href="/how-it-works">See how a project gets there</TextLink>
+              <TextLink href="/innovation-tank">See the Innovation Tank</TextLink>
             </p>
           </div>
         )}

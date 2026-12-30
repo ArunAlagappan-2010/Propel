@@ -1,3 +1,4 @@
+import { LocalTime } from "@/components/local-time";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { requireMentor } from "@/lib/auth/session";
@@ -57,7 +58,7 @@ export default async function OfficeHoursPage() {
         {(hours ?? []).map((h) => (
           <li key={h.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
             <span className="text-graphite">
-              {new Date(h.starts_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}
+              <LocalTime at={h.starts_at} />
               <span className="text-pencil"> · {h.cohorts?.name}</span>
             </span>
             <form action={deleteOfficeHoursAction.bind(null, h.id)}>

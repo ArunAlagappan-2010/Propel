@@ -25,6 +25,7 @@ export async function resolvePostLoginDestination(): Promise<string> {
     .single();
 
   if (!profile) return "/login";
+  if (profile.status === "suspended") return "/login?suspended=1";
 
   if (profile.role === "admin") {
     const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();

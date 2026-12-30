@@ -51,6 +51,14 @@ export function shouldRender(s: {
   return true;
 }
 
+/**
+ * The band drifts slowly, so with no pointer, scroll or ink moving, 30 frames
+ * a second look the same as 60 or 120 at a fraction of the GPU and battery.
+ */
+export function frameDue(sinceDrawMs: number, sinceInputMs: number, inkLive: boolean): boolean {
+  return inkLive || sinceInputMs < 1000 || sinceDrawMs >= 30;
+}
+
 let origin: number | null = null;
 
 /** Seconds on the band's clock. Module-level, so moving between public pages

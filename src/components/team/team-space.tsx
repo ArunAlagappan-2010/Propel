@@ -24,6 +24,8 @@ import {
   uploadFileAction,
 } from "@/lib/actions/team";
 import { ActionForm, Field, inputClass } from "@/components/forms/action-form";
+import { UploadForm } from "@/components/forms/upload-form";
+import { LocalTime } from "@/components/local-time";
 import { Button } from "@/components/ui/button";
 import { Panel, EmptyState } from "@/components/layout/app-shell";
 import { TeamChat } from "./chat";
@@ -75,7 +77,7 @@ export async function TeamSpace({
   return (
     <div className="space-y-6">
       <TeamHeader ctx={ctx} />
-      <nav aria-label="Team space" className="overflow-x-auto border-b border-rule">
+      <nav aria-label="Team space" className="overflow-x-auto border-b border-rule [scrollbar-width:none]">
         <ul className="flex gap-1">
           {TEAM_TABS.map((t) => (
             <li key={t.slug}>
@@ -518,12 +520,20 @@ async function FilesTab({ ctx, path }: { ctx: TeamContext; path: string }) {
         {!files?.length && <li className="text-pencil p-4 text-sm">No files yet.</li>}
       </ul>
       <Panel title="Upload a file">
-        <ActionForm action={uploadFileAction.bind(null, path)} submitLabel="Upload" pendingLabel="Uploading…">
+        <UploadForm
+          action={uploadFileAction.bind(null, path)}
+          projectId={ctx.project.id}
+          fileField="file"
+          maxMb={20}
+          required
+          submitLabel="Upload"
+          pendingLabel="Uploading…"
+        >
           <input type="hidden" name="projectId" value={ctx.project.id} />
           <Field label="File" htmlFor="file-input" hint="Up to 20 MB. Only your team, mentor and admins can open it.">
             <input id="file-input" name="file" type="file" required className="text-sm text-graphite" />
           </Field>
-        </ActionForm>
+        </UploadForm>
       </Panel>
     </div>
   );
@@ -563,7 +573,7 @@ async function CheckInsTab({
           action={scheduleCheckInAction.bind(null, path)}
           submitLabel="Schedule"
           pendingLabel="Scheduling…"
-          successMessage="Scheduled. Everyone gets a reminder the day before and an hour before."
+          successMessage="Scheduled. The next check-in shows on everyone's Home."
         >
           <input type="hidden" name="teamId" value={ctx.team.id} />
           <TzOffsetInput />
@@ -588,7 +598,7 @@ async function CheckInsTab({
             <li key={c.id} className="min-w-0">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm font-medium text-ink">
-                  {at.toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}
+                  <LocalTime at={c.scheduled_at} />
                   {!past && <span className="text-pencil ml-2 text-xs font-normal">Upcoming</span>}
                 </p>
                 {c.meeting_url && !past && (

@@ -1,3 +1,4 @@
+import { LocalDateTimeInput } from "@/components/local-time";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowDown, ArrowUp } from "lucide-react";
@@ -15,12 +16,6 @@ import { TzOffsetInput } from "@/components/team/tz-offset-input";
 import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Showcases — Propel admin" };
-
-function toLocalInput(iso: string | null) {
-  if (!iso) return "";
-  const d = new Date(iso);
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
-}
 
 export default async function ShowcasesPage(props: PageProps<"/admin/showcases">) {
   await requireAdmin();
@@ -78,7 +73,7 @@ export default async function ShowcasesPage(props: PageProps<"/admin/showcases">
           <TzOffsetInput />
           <div className="grid gap-3 sm:grid-cols-3">
             <Field label="Starts" htmlFor="sc-start">
-              <input id="sc-start" name="startsAt" type="datetime-local" defaultValue={toLocalInput(showcase?.starts_at ?? null)} className={inputClass} />
+              <LocalDateTimeInput id="sc-start" name="startsAt" at={showcase?.starts_at ?? null} className={inputClass} />
             </Field>
             <Field label="Google Meet link" htmlFor="sc-url">
               <input id="sc-url" name="meetingUrl" type="url" defaultValue={showcase?.meeting_url ?? ""} className={inputClass} />

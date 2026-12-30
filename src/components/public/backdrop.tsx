@@ -8,6 +8,7 @@ import {
   backdropMode,
   bandSeconds,
   bandStrength,
+  frameDue,
   shouldRender,
   wakeEnabled,
 } from "./backdrop-policy";
@@ -191,7 +192,11 @@ export function Backdrop({ calm = false }: { calm?: boolean }) {
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
-    const onScroll = () => (scrolled = true);
+    let lastScroll = -1e9;
+    const onScroll = () => {
+      scrolled = true;
+      lastScroll = performance.now();
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
     let disposed = false;
     document.fonts?.ready.then(() => {
@@ -206,6 +211,7 @@ export function Backdrop({ calm = false }: { calm?: boolean }) {
     let lastP: { x: number; y: number } | null = null;
     let lastStroke = -1e9;
     let inkLive = false;
+    let lastDraw = -1e9;
     let prev = performance.now();
     let raf = 0;
     const frame = (now: number) => {
@@ -223,6 +229,8 @@ export function Backdrop({ calm = false }: { calm?: boolean }) {
         framesDrawn: frames,
       });
       if (!forced && !go) return;
+      if (!forced && !frameDue(now - lastDraw, now - Math.max(lastMove, lastScroll), inkLive)) return;
+      lastDraw = now;
       needFrame = false;
       scrolled = false;
       mouse.x += (mouse.tx - mouse.x) * 0.04;

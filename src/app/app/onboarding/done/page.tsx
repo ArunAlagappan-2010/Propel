@@ -38,7 +38,7 @@ export default async function OnboardingDonePage() {
                 month: "long",
                 day: "numeric",
               })}.`
-            : "There's no cohort open for enrolment right now — we've saved your profile and will email you as soon as one opens."}
+            : "There's no cohort open for enrolment right now — we've saved your profile. Check your Home for the next one."}
         </p>
       </div>
       <Link href="/app" className={buttonVariants()}>

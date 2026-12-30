@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { resolvePostLoginDestination } from "@/lib/auth/post-login";
 import { Logo } from "@/components/brand/logo";
 import { OnboardingStepper } from "./onboarding-stepper";
 
@@ -13,12 +14,9 @@ export default async function OnboardingPage() {
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data: studentProfile } = await supabase
-    .from("student_profiles")
-    .select("onboarding_done")
-    .eq("user_id", user.id)
-    .maybeSingle();
-  if (studentProfile?.onboarding_done) redirect("/app");
+  // Also turns an 18+ account active; under-18s wait for a parent's approval.
+  const destination = await resolvePostLoginDestination();
+  if (destination !== "/app/onboarding") redirect(destination);
 
   return (
     <div className="flex min-h-screen flex-col items-center bg-paper px-6 py-12 sm:py-16">

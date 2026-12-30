@@ -153,7 +153,7 @@ export async function requestParentConsentAction(
   const { data: token, error } = await supabase.rpc("request_parental_consent", {
     p_parent_email: parsed.data.parentEmail,
   });
-  if (error) return { error: error.message, values };
+  if (error) return { error: "Couldn't save that. Try again.", values };
   // No token = a parent already approved this account: nothing to send, so
   // move the student on instead of emailing a dead link.
   if (!token) redirect(await resolvePostLoginDestination());

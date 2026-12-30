@@ -123,10 +123,12 @@
 
   /* ---------- the quiet register (everything below the hero) ---------- */
 
-  /* Page titles: large but light. The hero keeps the only heavy type. */
+  /* Page titles have their own face (Syne), so they read as headings and not
+     as large body copy. */
   .pageTitle {
-    font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
-    font-weight: 300;
+    font-family: var(--font-syne), var(--font-display), ui-sans-serif, system-ui, sans-serif;
+    font-weight: 700;
+    overflow-wrap: break-word;
     font-size: clamp(2.25rem, 1.7rem + 2.4vw, 3.5rem);
     line-height: 1.08;
     letter-spacing: -0.02em;
@@ -420,27 +422,6 @@
         0 0 34px 12px #fff;
     }
   }
-  @media (prefers-reduced-motion: no-preference) {
-    .crackHalo {
-      animation: crackFlicker 2.8s ease-in-out infinite;
-    }
-  }
-  @keyframes crackFlicker {
-    0%,
-    100% {
-      opacity: 0.55;
-    }
-    40% {
-      opacity: 0.35;
-    }
-    55% {
-      opacity: 0.5;
-    }
-    70% {
-      opacity: 0.3;
-    }
-  }
-
   /* ---------- surfaces ---------- */
 
   /* A soft charcoal pool behind copy that sits on the band, so it reads at
@@ -467,6 +448,91 @@
     background: var(--sheet);
     border: 1px solid var(--rule);
     border-radius: var(--radius-panel);
+  }
+
+  /* Frosted card with a rounded rim: the About page's people, the mentor call. */
+  .glass {
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 24px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03)), rgba(19, 19, 21, 0.45);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      0 18px 40px -16px rgba(0, 0, 0, 0.6);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    backdrop-filter: blur(18px) saturate(150%);
+  }
+  @supports not (backdrop-filter: blur(1px)) {
+    .glass {
+      background: rgba(27, 27, 31, 0.94);
+    }
+  }
+
+  /* One person: a third of the screen tall, the photo a third of the width. */
+  .personCard {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    min-height: max(33svh, 15rem);
+    overflow: hidden;
+  }
+  .personPhoto {
+    position: relative;
+    display: grid;
+    place-items: center;
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+    background: radial-gradient(circle at 50% 35%, color-mix(in oklch, var(--violet) 32%, transparent), transparent 75%);
+  }
+
+  /* The header's mentor link: outlined in lime, second only to Join. */
+  .mentorLink {
+    padding-inline: 16px;
+    border: 1px solid color-mix(in oklch, var(--action) 65%, transparent);
+    border-radius: 9999px;
+    color: var(--action);
+  }
+  .mentorLink::after {
+    display: none;
+  }
+  .mentorLink:focus-visible {
+    color: var(--action);
+  }
+  @media (hover: hover) {
+    .mentorLink:hover {
+      color: var(--action);
+      background: color-mix(in oklch, var(--action) 14%, transparent);
+    }
+  }
+
+  /* The small-screen menu: a native popover, so it needs no script and closes
+     on Escape or a tap outside. */
+  .menu {
+    position: fixed;
+    inset: 80px 12px auto;
+    width: auto;
+    max-height: calc(100dvh - 96px);
+    margin: 0;
+    padding: 12px 20px 20px;
+    overflow-y: auto;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 24px;
+    background: var(--sheet);
+    color: var(--graphite);
+  }
+  .menu:popover-open {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  @media (min-width: 640px) {
+    .menu {
+      inset: 80px 24px auto auto;
+      width: 20rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .menu:popover-open {
+      display: none;
+    }
   }
 
   .skip {

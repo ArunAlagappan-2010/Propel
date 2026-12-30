@@ -22,7 +22,7 @@ college student, warm enough for a 12-year-old, never childish and never "corpor
 5. **Left-aligned, readable.** All content left-aligned, reading width ≤ 72 characters, generous line height.
 
 **Two registers.** Propel speaks in two voices, and they never mix:
-- **Public pages are expressive, once.** These are the pages a first-time student, parent or mentor sees: the landing page, How it works, Projects, Showcase, portfolios, certificates, and the sign-in, sign-up, consent and mentor/admin entry pages.
+- **Public pages are expressive, once.** These are the pages a first-time student, parent or mentor sees: the landing page, Innovation Tank, About us, Projects, Showcase, portfolios, certificates, and the sign-in, sign-up, consent and mentor/admin entry pages.
   - All of them sit on a live trail-of-light backdrop with a water-like cursor wake.
   - **The landing hero is the one loud moment:** the band at full strength, the giant fitted "PROPEL", flat highlighter-lime buttons.
   - **Everything else is quiet:** below the hero and on every other public page there are no giant words and no heavy type. Light display type, sentence case, violet as the only accent, and one line that draws itself through the five stages.
@@ -303,7 +303,8 @@ The two public registers from section 1: one loud hero, everything else quiet. T
   - On wide screens (1280px and up) each stage sits a step higher than the one before, so the line climbs left to right, the same direction as the band of light behind it. The stops step up evenly, so one straight line passes through all five.
   - Below 1280px it runs down the left edge as a vertical list.
   - It is an ordered list, because the order is real. Nothing else on the public site is numbered: sections have no numbers or markers.
-  - It appears on the landing and on How it works.
+  - It appears on the landing (the five platform stages) and on Innovation Tank (its own seven-step timeline).
+  - Update, 30 Dec 2026: it is now a nearly straight glowing crack with one short branch between stops, built in `crack-geometry.ts`.
 - **Legible pools.** Copy that can sit on the band (the hero intro, page intros and meta) has a soft radial charcoal pool behind it rather than a hard box.
 - **Header and footer.**
   - The header holds the logo with text links and a lime "Join" button. It is part of the hero screen and is unchanged by the quiet register.
@@ -311,7 +312,9 @@ The two public registers from section 1: one loud hero, everything else quiet. T
 
 ### 12.2 Page anatomy
 - **The landing below the hero:** the lead sentences on the left with "A real team / mentor / result" as a definition list on the right; "Five stages, one at a time" with the stage line; a short mentor invitation with a text link. Sections are separated by space, not rules.
-- **`PageHead`:** a light page title, an optional meta sentence, an optional intro. Long titles (a project's question, a person's name) use the same title style.
+- **`PageHead`:** a page title in Syne 700 (the only use of that face), an optional meta sentence, an optional intro. Long titles (a project's question, a person's name) use the same title style.
+- **Glass cards** (About us, the landing's mentor call): frosted, with a 24px radius. They are the one exception to the two-radius rule.
+- **Intro:** the PROPEL launch plays on every full page load and is gone after 1.15s.
 - **`PageSection`:** a sentence-case `h2` with an optional meta note, then the content. No markers, no numbers.
 - **Lists** (projects, Showcase Days, portfolio entries, team members) are item titles as violet-underlined links with a meta sentence under each, separated by space.
 - **Long text** (a project's abstract) is plain intro-size text on the ambient backdrop. Sources are a numbered list in body type (citations really are numbered); mono is kept only for certificate verification codes.

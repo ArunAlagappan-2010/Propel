@@ -102,7 +102,13 @@ const confirmSchema = z.object({
  * time from the best shared slot, notify students, move the cohort to active.
  */
 export async function confirmTeamsAction(payload: string): Promise<{ error?: string }> {
-  const parsed = confirmSchema.safeParse(JSON.parse(payload));
+  let json: unknown;
+  try {
+    json = JSON.parse(payload);
+  } catch {
+    json = null;
+  }
+  const parsed = confirmSchema.safeParse(json);
   if (!parsed.success) return { error: "Every team needs a name and at least one member." };
   const { supabase, userId } = await adminClient();
   const { cohortId, teams } = parsed.data;
@@ -239,7 +245,10 @@ export async function createIdeaAction(_prev: FormState, formData: FormData): Pr
 // Showcases ------------------------------------------------------------------------
 const showcaseSchema = z.object({
   cohortId: z.string().uuid("Pick a cohort"),
-  startsAt: z.string().optional(),
+  startsAt: z
+    .string()
+    .refine((v) => !v || !Number.isNaN(Date.parse(v)), "Pick a date and time")
+    .optional(),
   tzOffset: z.coerce.number().optional(),
   meetingUrl: z.string().trim().optional(),
   recordingUrl: z.string().trim().url("That recording link doesn't look right").optional().or(z.literal("")),

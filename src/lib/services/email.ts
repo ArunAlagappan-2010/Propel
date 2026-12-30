@@ -33,6 +33,9 @@ const smtp =
       })
     : null;
 
+/** False when sendEmail() would only log the message. */
+export const canSendEmail = Boolean(smtp || resend);
+
 /** Names are typed by users, so they can't go into email HTML as they are. */
 const escapeHtml = (s: string) =>
   s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);

@@ -84,3 +84,17 @@ reserves the variable names so each phase just fills them in:
 
 Target is Vercel (app) + Supabase cloud (database/auth/storage/realtime). Deployment steps will
 be documented here once Phase 10 (`docs/PLAN.md`) sets up CI and the production project.
+
+## Parental consent job
+
+`vercel.json` runs `/api/cron/consents` once a day. It emails one reminder to a
+parent who hasn't answered after 7 days, and deletes the account after 14 (never
+sooner than 7 days after a reminder that really went out). It needs
+`CRON_SECRET`, `SUPABASE_SERVICE_ROLE_KEY` and a working email provider in
+Vercel, and the `close_remaining_gaps` migration in Supabase. Without an email
+provider it does nothing.
+
+## About us cards
+
+The three cards are in `src/app/(public)/about/people.ts`. Photos go in
+`public/team/`.

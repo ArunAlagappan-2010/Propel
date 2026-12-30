@@ -1,6 +1,7 @@
 import { PublicShell } from "@/components/layout/public-shell";
 import { BigWord } from "@/components/public/big-word";
 import { StageTrail } from "@/components/public/stage-trail";
+import { STAGES } from "@/components/landing/stages";
 import { ActionButton, ActionLink, TextLink } from "@/components/public/action";
 import s from "@/components/public/public.module.css";
 
@@ -35,7 +36,7 @@ export default function Home() {
           </p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <ActionButton href="/signup">Join the next cohort</ActionButton>
-            <ActionLink href="/how-it-works">See how it works</ActionLink>
+            <ActionLink href="/innovation-tank">See the Innovation Tank</ActionLink>
           </div>
         </div>
       </section>
@@ -66,22 +67,20 @@ export default function Home() {
               About ten weeks. Your mentor checks each stage before your team moves on.
             </p>
           </div>
-          <StageTrail />
+          <StageTrail stages={STAGES} />
           <p className={s.body}>
-            <TextLink href="/how-it-works">How a normal week runs</TextLink>
+            <TextLink href="/innovation-tank">How the Innovation Tank works</TextLink>
           </p>
         </section>
 
-        <section aria-labelledby="mentor" className="flex flex-col gap-4">
+        <section aria-labelledby="mentor" className={`${s.glass} flex flex-col items-start gap-4 p-6 sm:p-12`}>
           <h2 id="mentor" className={s.sectionTitle}>
             Know research? Mentor a team.
           </h2>
           <p className={`${s.body} max-w-[36rem]`}>
             A couple of hours a week. Review your team&apos;s milestones and answer their questions.
           </p>
-          <p className={s.body}>
-            <TextLink href="/mentor/apply">Apply to mentor</TextLink>
-          </p>
+          <ActionButton href="/mentor/apply" className="mt-2">Become a mentor</ActionButton>
         </section>
       </div>
     </PublicShell>

@@ -7,8 +7,8 @@ const LETTERS = ["P", "R", "O", "P", "E", "L"];
  * from below the screen on white booster lines drawn from its own bottom edge
  * (the P's stem, the R's stem and leg, the O's curve), fast at first, then eases to
  * a stop in the middle while its booster burns out. The next letter leaves
- * 0.3s after the one before, so the word is complete at about 2.7s.
- * Plays only as the first-visit intro (see app/layout.tsx).
+ * 0.07s after the one before, so the word is complete at about 0.9s.
+ * Plays on every full page load (see app/layout.tsx).
  */
 export function PropelLaunch({ size = "screen" }: { size?: "screen" | "panel" }) {
   return (

@@ -8,6 +8,7 @@ import {
   howYouWorkSchema,
   goalSchema,
 } from "@/lib/validation/onboarding";
+import { resolvePostLoginDestination } from "@/lib/auth/post-login";
 import { listValue, textValue, type EchoedValues } from "@/lib/forms";
 
 export type StepState =
@@ -24,6 +25,9 @@ async function requireStudent() {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+  // Nothing about an under-18 is collected until a parent approves.
+  const { data: profile } = await supabase.from("profiles").select("status").eq("id", user.id).single();
+  if (profile?.status !== "active") redirect(await resolvePostLoginDestination());
   return { supabase, userId: user.id };
 }
 
@@ -46,7 +50,7 @@ export async function saveAboutYouAction(
     school_name: parsed.data.schoolName || null,
     timezone: parsed.data.timezone,
   });
-  if (error) return { error: error.message, values };
+  if (error) return { error: "Couldn't save that. Try again.", values };
   return { saved: true };
 }
 
@@ -67,7 +71,7 @@ export async function saveInterestsAction(
     subjects: parsed.data.subjects,
     curiosity: parsed.data.curiosity,
   });
-  if (error) return { error: error.message, values, listValues };
+  if (error) return { error: "Couldn't save that. Try again.", values, listValues };
   return { saved: true };
 }
 
@@ -92,7 +96,7 @@ export async function saveHowYouWorkAction(
     free_slots: parsed.data.freeSlots,
     preferred_role: parsed.data.preferredRole,
   });
-  if (error) return { error: error.message, values, listValues };
+  if (error) return { error: "Couldn't save that. Try again.", values, listValues };
   return { saved: true };
 }
 
@@ -108,7 +112,7 @@ export async function saveGoalAndFinishAction(
   const { error } = await supabase
     .from("student_profiles")
     .upsert({ user_id: userId, goal: parsed.data.goal, onboarding_done: true });
-  if (error) return { error: error.message, values };
+  if (error) return { error: "Couldn't save that. Try again.", values };
 
   // Join the open cohort, if one exists (ARCHITECTURE.md §6: "added to the
   // cohort waitlist" when enrolment is open; otherwise they just wait).

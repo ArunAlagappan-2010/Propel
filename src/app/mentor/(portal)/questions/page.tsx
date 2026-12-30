@@ -1,3 +1,4 @@
+import { LocalTime } from "@/components/local-time";
 import type { Metadata } from "next";
 import { requireMentor, getNames } from "@/lib/auth/session";
 import { getMentorQuestions, getMentorTeams } from "@/lib/mentor/data";
@@ -39,7 +40,7 @@ export default async function MentorQuestionsPage(props: PageProps<"/mentor/ques
             <div className="flex items-start justify-between gap-2">
               <p className="text-pencil text-xs">
                 {x.subject} · {x.teams?.name} · {names.get(x.student_id)?.name ?? "Student"} ·{" "}
-                {new Date(x.created_at).toLocaleString([], { dateStyle: "short", timeStyle: "short" })}
+                <LocalTime at={x.created_at} options={{ dateStyle: "short", timeStyle: "short" }} />
                 {!teamIds.includes(x.team_id) && " · escalated"}
               </p>
               <ReportButton targetType="question" targetId={x.id} />

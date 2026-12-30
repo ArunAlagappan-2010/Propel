@@ -9,6 +9,7 @@ import {
   goalSchema,
 } from "@/lib/validation/onboarding";
 import { resolvePostLoginDestination } from "@/lib/auth/post-login";
+import { addToDraft } from "@/lib/onboarding/store";
 import { listValue, textValue, type EchoedValues } from "@/lib/forms";
 
 export type StepState =
@@ -19,16 +20,18 @@ export type StepState =
     } & EchoedValues)
   | null;
 
-async function requireStudent() {
+/**
+ * Each screen's answers go into a cookie in the student's browser, not the
+ * database: we don't know their age yet, and nothing about an under-18 is
+ * stored until a parent approves (see lib/onboarding/draft.ts).
+ */
+async function requireUserId(): Promise<string> {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  // Nothing about an under-18 is collected until a parent approves.
-  const { data: profile } = await supabase.from("profiles").select("status").eq("id", user.id).single();
-  if (profile?.status !== "active") redirect(await resolvePostLoginDestination());
-  return { supabase, userId: user.id };
+  return user.id;
 }
 
 export async function saveAboutYouAction(
@@ -43,14 +46,7 @@ export async function saveAboutYouAction(
   const parsed = aboutYouSchema.safeParse(values);
   if (!parsed.success) return { fieldErrors: parsed.error.flatten().fieldErrors, values };
 
-  const { supabase, userId } = await requireStudent();
-  const { error } = await supabase.from("student_profiles").upsert({
-    user_id: userId,
-    school_level: parsed.data.schoolLevel,
-    school_name: parsed.data.schoolName || null,
-    timezone: parsed.data.timezone,
-  });
-  if (error) return { error: "Couldn't save that. Try again.", values };
+  await addToDraft(await requireUserId(), parsed.data);
   return { saved: true };
 }
 
@@ -65,13 +61,7 @@ export async function saveInterestsAction(
     return { fieldErrors: parsed.error.flatten().fieldErrors, values, listValues };
   }
 
-  const { supabase, userId } = await requireStudent();
-  const { error } = await supabase.from("student_profiles").upsert({
-    user_id: userId,
-    subjects: parsed.data.subjects,
-    curiosity: parsed.data.curiosity,
-  });
-  if (error) return { error: "Couldn't save that. Try again.", values, listValues };
+  await addToDraft(await requireUserId(), parsed.data);
   return { saved: true };
 }
 
@@ -89,14 +79,7 @@ export async function saveHowYouWorkAction(
     return { fieldErrors: parsed.error.flatten().fieldErrors, values, listValues };
   }
 
-  const { supabase, userId } = await requireStudent();
-  const { error } = await supabase.from("student_profiles").upsert({
-    user_id: userId,
-    hours_per_week: parsed.data.hoursPerWeek,
-    free_slots: parsed.data.freeSlots,
-    preferred_role: parsed.data.preferredRole,
-  });
-  if (error) return { error: "Couldn't save that. Try again.", values, listValues };
+  await addToDraft(await requireUserId(), parsed.data);
   return { saved: true };
 }
 
@@ -108,33 +91,11 @@ export async function saveGoalAndFinishAction(
   const parsed = goalSchema.safeParse(values);
   if (!parsed.success) return { fieldErrors: parsed.error.flatten().fieldErrors, values };
 
-  const { supabase, userId } = await requireStudent();
-  const { error } = await supabase
-    .from("student_profiles")
-    .upsert({ user_id: userId, goal: parsed.data.goal, onboarding_done: true });
-  if (error) return { error: "Couldn't save that. Try again.", values };
+  await addToDraft(await requireUserId(), parsed.data);
 
-  // Join the open cohort, if one exists (ARCHITECTURE.md §6: "added to the
-  // cohort waitlist" when enrolment is open; otherwise they just wait).
-  const { data: cohort } = await supabase
-    .from("cohorts")
-    .select("id")
-    .eq("status", "enrolling")
-    .order("starts_on", { ascending: true })
-    .limit(1)
-    .maybeSingle();
-
-  if (cohort) {
-    await supabase
-      .from("enrolments")
-      .upsert(
-        { cohort_id: cohort.id, student_id: userId },
-        { onConflict: "cohort_id,student_id", ignoreDuplicates: true },
-      );
-  }
-
-  // Straight to Home. Its next-step card already says whether they got a
-  // cohort place or are on the waitlist (/app/onboarding/done still exists
-  // for that waitlist message).
-  redirect("/app");
+  // Straight to Home. An active student's answers are saved on the way; anyone
+  // else is asked for their date of birth there first.
+  const destination = await resolvePostLoginDestination();
+  if (destination === "/app/onboarding") return { error: "Couldn't save that. Try again.", values };
+  redirect(destination);
 }

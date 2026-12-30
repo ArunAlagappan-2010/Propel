@@ -19,7 +19,6 @@ const PUBLIC_PREFIXES = [
   "/reset-password",
   "/auth/confirm",
   "/consent",
-  "/consent-pending",
   "/mentor/apply",
   "/mentor/login",
   "/mentor/status",

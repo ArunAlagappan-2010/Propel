@@ -89,7 +89,7 @@ Three roles. Admins can also sit inside teams as a temporary mentor until enough
 flowchart TD
     U["Logged-in user"] --> R{"role"}
     R -->|student| C{"parental consent needed and missing?"}
-    C -->|yes| PC["/consent-pending"]
+    C -->|yes| PC["/app - Home only"]
     C -->|no| S["/app"]
     R -->|mentor| M{"approved?"}
     M -->|yes| MP["/mentor"]
@@ -181,7 +181,7 @@ flowchart TD
     W -->|"no, /admin"| NF["404"]
     W -->|no| HOME["Redirect to own app"]
     W -->|yes| X{"Extra checks"}
-    X -->|"student, consent missing"| CP["/consent-pending"]
+    X -->|"student, age or consent missing"| CP["/app - Home only, asks for it there"]
     X -->|"student, onboarding incomplete"| ON["/app/onboarding"]
     X -->|"mentor not approved"| MS["/mentor/status"]
     X -->|"admin without 2FA"| TF["/admin/2fa"]
@@ -197,7 +197,8 @@ Age is **asked, not restricted**. Under-18s need verifiable parental consent bef
 
 ```mermaid
 flowchart TD
-    A["/signup - name, email or Google, password, date of birth"] --> B{"Age"}
+    A["/signup - name, email, password"] --> K["Onboarding profile - Flow 6, answers kept in the student's browser"]
+    K --> DOB["Home /app - date of birth"] --> B{"Age"}
     B -->|"18+"| D["Account active"]
     B -->|"under 18"| C["Ask for parent or guardian email"]
     C --> E["Email to parent: what Propel is, what data is collected, approve or decline"]
@@ -205,9 +206,13 @@ flowchart TD
     F -->|approve| G["Record consent: who, when, method - account active"]
     F -->|decline| H["Delete the student's data, show a polite message"]
     F -->|"no answer in 7 days"| I["Reminder to parent, then delete after 14 days"]
-    C --> J["/consent-pending - student sees status, can resend"]
-    D & G --> K["Onboarding profile - Flow 6"]
+    C --> J["Home /app - student sees status, can resend"]
+    D & G --> S["Onboarding answers saved, student enrolled in the open cohort"]
 ```
+
+The profile questions come before the date of birth, so their answers stay in a cookie in the
+student's browser (`src/lib/onboarding/draft.ts`) and reach the database only once the account is
+active. An under-18 who opens Propel on another device after approval answers them again.
 
 ---
 
@@ -686,7 +691,7 @@ propel/
 │   ├── middleware.ts
 │   ├── app/
 │   │   ├── (public)/  landing, innovation-tank, about, projects/[slug], u/[username], showcase/[cycle], consent/[token]
-│   │   ├── (auth)/    signup, login, reset-password, consent-pending
+│   │   ├── (auth)/    signup, login, reset-password
 │   │   ├── app/       home, onboarding, team/[tab], mentors, learn, showcase, portfolio
 │   │   ├── mentor/    apply, login, status, (portal)/ home, teams, reviews, questions, office-hours
 │   │   ├── admin/     login, 2fa, (portal)/ overview, cohorts, team-builder, students, mentors, content, showcases

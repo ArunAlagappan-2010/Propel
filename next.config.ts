@@ -16,8 +16,13 @@ const nextConfig: NextConfig = {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
   async redirects() {
-    // The page's old name; links to it are already out there.
-    return [{ source: "/how-it-works", destination: "/innovation-tank", permanent: true }];
+    return [
+      // The page's old name; links to it are already out there.
+      { source: "/how-it-works", destination: "/innovation-tank", permanent: true },
+      // Both steps now happen on the student's Home.
+      { source: "/consent-pending", destination: "/app", permanent: false },
+      { source: "/signup/parent-email", destination: "/app", permanent: false },
+    ];
   },
   // Nearly every route in Propel is per-user and auth-gated (reads cookies /
   // Supabase session on every request), so Cache Components' static-by-default

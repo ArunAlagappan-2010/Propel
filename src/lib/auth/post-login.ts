@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { readCompleteDraft, saveStudentProfile } from "@/lib/onboarding/store";
 import { isUnder18, mentorApplySchema } from "@/lib/validation/auth";
 
 const applicationSchema = mentorApplySchema.pick({ level: true, subjects: true, bio: true });
@@ -55,18 +56,16 @@ export async function resolvePostLoginDestination(): Promise<string> {
 
   // role === 'student'
   if (profile.status === "consent_pending") {
-    if (profile.date_of_birth && !isUnder18(profile.date_of_birth)) {
-      // 18+ accounts never need parental consent — flip them to active and
-      // continue, instead of stranding them on a consent screen they don't
-      // need (handle_new_user() always starts everyone at consent_pending).
-      await supabase.rpc("activate_adult_student");
-      return "/app/onboarding";
+    // The profile questions come first, then the date of birth on Home. Once
+    // the date is in, Home also handles the parent's approval.
+    if (!profile.date_of_birth) {
+      return (await readCompleteDraft(user.id)) ? "/app" : "/app/onboarding";
     }
-
-    // RPC, not a table read — see get_my_consent_request() for why.
-    const { data: consent } = await supabase.rpc("get_my_consent_request").maybeSingle();
-
-    return consent ? "/consent-pending" : "/signup/parent-email";
+    if (isUnder18(profile.date_of_birth)) return "/app";
+    // 18+ accounts never need parental consent (handle_new_user() starts
+    // everyone at consent_pending). The database checks the age again.
+    const { error } = await supabase.rpc("activate_adult_student");
+    if (error) console.error("[activate-student]", error.message);
   }
 
   const { data: studentProfile } = await supabase
@@ -74,6 +73,9 @@ export async function resolvePostLoginDestination(): Promise<string> {
     .select("onboarding_done")
     .eq("user_id", user.id)
     .maybeSingle();
+  if (studentProfile?.onboarding_done) return "/app";
 
-  return studentProfile?.onboarding_done ? "/app" : "/app/onboarding";
+  // Active now, so answers waiting in this browser can be saved.
+  const draft = await readCompleteDraft(user.id);
+  return draft && (await saveStudentProfile(supabase, user.id, draft)) ? "/app" : "/app/onboarding";
 }

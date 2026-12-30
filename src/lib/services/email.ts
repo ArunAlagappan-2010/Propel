@@ -5,8 +5,8 @@ import { Resend } from "resend";
  * Every outbound email goes through this module so the provider can be
  * swapped later (Propel Claude Code Prompt.md §0: "sit behind …
  * emailService … so they can be swapped"). An SMTP mailbox (SMTP_*) wins
- * over Resend when both are set. Until one of them is, sends are logged instead of attempted — so local development and
- * previews without a Resend account still work end-to-end.
+ * over Resend when both are set. Until one of them is, local development logs each message
+ * instead of sending it, and a deployed site refuses to send.
  */
 
 type EmailMessage = {
@@ -49,17 +49,16 @@ export async function sendEmail(message: EmailMessage): Promise<void> {
     return;
   }
   if (!resend) {
+    // On a deployed site, saying "we emailed them" when nothing went out would
+    // strand people; callers show an error instead.
+    if (process.env.NODE_ENV === "production") throw new Error("No email provider is set");
     console.warn(
       `[emailService] No email provider set — not sending, logging instead:\n` +
         `  to: ${message.to}\n  subject: ${message.subject}`,
     );
-    // In local dev, print the body too — otherwise links in it (like the
-    // parent-consent approve/decline link) are lost and the flow can't be
-    // finished. Never in production builds (incl. Vercel previews): the body
-    // can carry single-use tokens that shouldn't sit in hosted logs.
-    if (process.env.NODE_ENV === "development") {
-      console.warn(`[emailService] body:\n${message.text}`);
-    }
+    // Print the body too, otherwise links in it (like the parent-consent
+    // approve/decline link) are lost and the flow can't be finished.
+    console.warn(`[emailService] body:\n${message.text}`);
     return;
   }
 

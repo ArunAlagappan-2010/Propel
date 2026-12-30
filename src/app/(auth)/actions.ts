@@ -1,11 +1,11 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { resolvePostLoginDestination } from "@/lib/auth/post-login";
 import { loginOutcome } from "@/lib/auth/login-outcome";
 import {
-  composeDateOfBirth,
   signupSchema,
   loginSchema,
   mentorApplySchema,
@@ -39,20 +39,16 @@ export async function signUpAction(
   const values = {
     displayName: textValue(formData.get("displayName")),
     email: textValue(formData.get("email")),
-    dobDay: textValue(formData.get("dobDay")),
-    dobMonth: textValue(formData.get("dobMonth")),
-    dobYear: textValue(formData.get("dobYear")),
   };
   const parsed = signupSchema.safeParse({
     displayName: values.displayName,
     email: values.email,
     password: formData.get("password"),
-    dateOfBirth: composeDateOfBirth(values.dobDay, values.dobMonth, values.dobYear),
   });
   if (!parsed.success) {
     return { fieldErrors: parsed.error.flatten().fieldErrors, values };
   }
-  const { displayName, email, password, dateOfBirth } = parsed.data;
+  const { displayName, email, password } = parsed.data;
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
@@ -60,7 +56,7 @@ export async function signUpAction(
     password,
     options: {
       emailRedirectTo: confirmUrl(),
-      data: { display_name: displayName, date_of_birth: dateOfBirth, role: "student" },
+      data: { display_name: displayName, role: "student" },
     },
   });
 
@@ -178,7 +174,8 @@ export async function requestParentConsentAction(
     return { error: "We couldn't send the email to your parent. Try again in a few minutes.", values };
   }
 
-  redirect("/consent-pending");
+  revalidatePath("/app", "layout");
+  redirect("/app");
 }
 
 export async function mentorApplyAction(

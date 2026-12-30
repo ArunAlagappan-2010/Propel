@@ -19,7 +19,7 @@ function todayIso(): string {
   return `${now.getFullYear()}-${mm}-${dd}`;
 }
 
-/** The signup form asks for day, month and year as separate fields (easier
+/** The date of birth form asks for day, month and year as separate fields (easier
  * than a calendar picker for a birth date); this joins them into YYYY-MM-DD.
  * Any missing part gives "" so validation reports it as incomplete. */
 export function composeDateOfBirth(
@@ -46,7 +46,6 @@ export const signupSchema = z.object({
   displayName: z.string().trim().min(2, "Enter your name").max(80),
   email: z.email("Enter a valid email"),
   password: z.string().min(8, "At least 8 characters"),
-  dateOfBirth: dateOfBirthSchema,
 });
 export type SignupInput = z.infer<typeof signupSchema>;
 

@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { resolvePostLoginDestination } from "@/lib/auth/post-login";
 import type { Database } from "@/lib/supabase/types";
 
 export type Role = Database["public"]["Enums"]["propel_role"];
@@ -38,13 +39,21 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
   };
 });
 
-/** Student portal guard: consent, then onboarding (ARCHITECTURE.md §4). */
-export async function requireStudent(): Promise<Viewer> {
+/**
+ * Guard for Home and the frame around it: the one part of the student portal
+ * open before the account is active, because the date of birth and the
+ * parent's approval are asked for there. Check `viewer.status`.
+ */
+export async function requireStudentHome(): Promise<Viewer> {
   const viewer = await getViewer();
   if (!viewer) redirect("/login");
   if (viewer.status === "suspended") redirect("/login?suspended=1");
   if (viewer.role !== "student") redirect(viewer.role === "admin" ? "/admin" : "/mentor");
-  if (viewer.status === "consent_pending") redirect("/consent-pending");
+  if (viewer.status === "consent_pending") {
+    const destination = await resolvePostLoginDestination();
+    if (destination !== "/app") redirect(destination);
+    return viewer;
+  }
   const supabase = await createClient();
   const { data: sp } = await supabase
     .from("student_profiles")
@@ -52,6 +61,13 @@ export async function requireStudent(): Promise<Viewer> {
     .eq("user_id", viewer.id)
     .maybeSingle();
   if (!sp?.onboarding_done) redirect("/app/onboarding");
+  return viewer;
+}
+
+/** Guard for every other student page: active accounts only (ARCHITECTURE.md §4). */
+export async function requireStudent(): Promise<Viewer> {
+  const viewer = await requireStudentHome();
+  if (viewer.status !== "active") redirect("/app");
   return viewer;
 }
 

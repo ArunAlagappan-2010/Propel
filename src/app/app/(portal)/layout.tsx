@@ -1,5 +1,5 @@
 import { AppShell } from "@/components/layout/app-shell";
-import { requireStudent } from "@/lib/auth/session";
+import { requireStudentHome } from "@/lib/auth/session";
 
 const NAV = [
   { href: "/app", label: "Home", exact: true },
@@ -11,9 +11,11 @@ const NAV = [
 ];
 
 export default async function StudentLayout({ children }: LayoutProps<"/app">) {
-  const viewer = await requireStudent();
+  const viewer = await requireStudentHome();
+  // Until the account is active, Home is the only page open to them.
+  const nav = viewer.status === "active" ? NAV : NAV.slice(0, 1);
   return (
-    <AppShell viewer={viewer} nav={NAV} homeHref="/app">
+    <AppShell viewer={viewer} nav={nav} homeHref="/app">
       {children}
     </AppShell>
   );

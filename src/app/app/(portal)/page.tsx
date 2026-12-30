@@ -2,12 +2,13 @@ import { LocalTime } from "@/components/local-time";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
-import { requireStudent } from "@/lib/auth/session";
+import { requireStudentHome } from "@/lib/auth/session";
 import { getMyTeamId, getTeamContext, MILESTONE_LABEL } from "@/lib/team/data";
 import { Panel, EmptyState } from "@/components/layout/app-shell";
 import { Trail } from "@/components/team/trail";
 import { buttonVariants } from "@/components/ui/button";
 import { requestNow } from "@/lib/time";
+import { FinishSetup } from "./finish-setup";
 
 export const metadata: Metadata = { title: "Home — Propel" };
 
@@ -19,7 +20,7 @@ type NextStep = { title: string; detail: string; href: string; cta: string };
  * most urgent first.
  */
 export default async function StudentHome() {
-  const viewer = await requireStudent();
+  const viewer = await requireStudentHome();
   const supabase = await createClient();
 
   const { data: enrolments } = await supabase
@@ -134,13 +135,17 @@ export default async function StudentHome() {
 
   return (
     <div className="flex flex-col gap-14">
-      <section aria-label="Next step" className="flex flex-col items-start gap-3">
-        <h1 className="font-display text-2xl font-bold text-ink">{next.title}</h1>
-        <p className="max-w-2xl text-sm text-graphite">{next.detail}</p>
-        <Link href={next.href} className={`${buttonVariants()} mt-2`}>
-          {next.cta}
-        </Link>
-      </section>
+      {viewer.status === "active" ? (
+        <section aria-label="Next step" className="flex flex-col items-start gap-3">
+          <h1 className="font-display text-2xl font-bold text-ink">{next.title}</h1>
+          <p className="max-w-2xl text-sm text-graphite">{next.detail}</p>
+          <Link href={next.href} className={`${buttonVariants()} mt-2`}>
+            {next.cta}
+          </Link>
+        </section>
+      ) : (
+        <FinishSetup userId={viewer.id} />
+      )}
 
       {milestones.length > 0 && (
         <Panel title="Your project">

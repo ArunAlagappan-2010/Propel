@@ -4,10 +4,16 @@ import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Log in — Propel" };
 
-export default function LoginPage() {
+export default async function LoginPage({ searchParams }: PageProps<"/login">) {
+  const { confirmed, link } = await searchParams;
+  const notice = confirmed
+    ? "Your email is confirmed. Log in to continue."
+    : link === "expired"
+      ? "That link has expired or was already used. If you've confirmed your email, log in. If not, log in anyway and we'll offer you a new link."
+      : undefined;
   return (
     <FormFrame>
-      <LoginForm />
+      <LoginForm notice={notice} />
     </FormFrame>
   );
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { resolvePostLoginDestination } from "@/lib/auth/post-login";
@@ -8,7 +9,8 @@ import { requestParentConsentAction, logOutAction } from "../actions";
 
 export const metadata: Metadata = { title: "Waiting on approval — Propel" };
 
-export default async function ConsentPendingPage() {
+export default async function ConsentPendingPage({ searchParams }: PageProps<"/consent-pending">) {
+  const { send } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -34,7 +36,9 @@ export default async function ConsentPendingPage() {
     "use server";
     const fd = new FormData();
     fd.set("parentEmail", consent!.parent_email);
+    // Redirects by itself when the email goes out; only a failure returns.
     await requestParentConsentAction(null, fd);
+    redirect("/consent-pending?send=failed");
   }
 
   return (
@@ -51,11 +55,19 @@ export default async function ConsentPendingPage() {
         <p className="text-pencil text-sm">
           Already approved? Reload this page to continue.
         </p>
+        {send === "failed" && (
+          <p role="alert" className="text-sm font-medium text-graphite">
+            We couldn&apos;t send the email. Try again in a few minutes.
+          </p>
+        )}
         <form action={resend}>
           <Button type="submit" variant="outline" className="w-full">
             Resend the email
           </Button>
         </form>
+        <Link href="/signup/parent-email" className="text-sm text-ink underline underline-offset-2">
+          Use a different email
+        </Link>
         <form action={logOutAction}>
           <Button type="submit" variant="ghost" className="w-full">
             Log out

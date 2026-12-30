@@ -1,10 +1,11 @@
+import nodemailer from "nodemailer";
 import { Resend } from "resend";
 
 /**
  * Every outbound email goes through this module so the provider can be
  * swapped later (Propel Claude Code Prompt.md §0: "sit behind …
- * emailService … so they can be swapped"). Until RESEND_API_KEY is set,
- * sends are logged instead of attempted — so local development and
+ * emailService … so they can be swapped"). An SMTP mailbox (SMTP_*) wins
+ * over Resend when both are set. Until one of them is, sends are logged instead of attempted — so local development and
  * previews without a Resend account still work end-to-end.
  */
 
@@ -19,10 +20,34 @@ const resend = process.env.RESEND_API_KEY
   ? new Resend(process.env.RESEND_API_KEY)
   : null;
 
+const smtp =
+  process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS
+    ? nodemailer.createTransport({
+        host: process.env.SMTP_HOST,
+        port: Number(process.env.SMTP_PORT ?? 465),
+        secure: Number(process.env.SMTP_PORT ?? 465) === 465,
+        requireTLS: true,
+        auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+        connectionTimeout: 10_000,
+        socketTimeout: 15_000,
+      })
+    : null;
+
+/** Names are typed by users, so they can't go into email HTML as they are. */
+const escapeHtml = (s: string) =>
+  s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
 export async function sendEmail(message: EmailMessage): Promise<void> {
+  if (smtp) {
+    await smtp.sendMail({
+      from: { name: "Propel", address: process.env.SMTP_FROM ?? process.env.SMTP_USER! },
+      ...message,
+    });
+    return;
+  }
   if (!resend) {
     console.warn(
-      `[emailService] RESEND_API_KEY not set — not sending, logging instead:\n` +
+      `[emailService] No email provider set — not sending, logging instead:\n` +
         `  to: ${message.to}\n  subject: ${message.subject}`,
     );
     // In local dev, print the body too — otherwise links in it (like the
@@ -70,7 +95,7 @@ export function parentConsentRequestEmail({
       `If you don't respond within 7 days we'll send one reminder. If there's still no ` +
       `response after 14 days, their account and data are deleted.`,
     html:
-      `<p>${studentDisplayName} has asked to join Propel, a free platform where students do ` +
+      `<p>${escapeHtml(studentDisplayName)} has asked to join Propel, a free platform where students do ` +
       `real research projects together in small teams.</p>` +
       `<p>Because they're under 18, we need your approval before their account is activated ` +
       `and before we use any of their data.</p>` +
@@ -96,7 +121,7 @@ export function parentConsentReminderEmail({
       `Just a reminder — ${studentDisplayName}'s Propel account is still waiting on your ` +
       `approval. Respond within 7 more days or their account and data will be deleted.\n\n${consentUrl}`,
     html:
-      `<p>Just a reminder — ${studentDisplayName}'s Propel account is still waiting on your ` +
+      `<p>Just a reminder — ${escapeHtml(studentDisplayName)}'s Propel account is still waiting on your ` +
       `approval. Respond within 7 more days or their account and data will be deleted.</p>` +
       `<p><a href="${consentUrl}">Review and respond to this request</a></p>`,
   };

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ResendConfirmation } from "@/app/(auth)/resend-confirmation";
 import { signUpAction, type ActionState } from "../actions";
 
 const MONTHS = [
@@ -23,9 +24,12 @@ export function SignupForm() {
       <div className="flex flex-col gap-3 text-center">
         <h1 className="font-display text-lg font-normal tracking-tight text-ink">Check your email</h1>
         <p className="text-pencil text-sm">
-          We sent you a confirmation link. Once you confirm, log in and we&apos;ll take it
-          from there.
+          We sent a confirmation link to{" "}
+          <span className="font-medium break-words text-graphite">{state.values?.email}</span>. Open it to
+          finish signing up. If it isn&apos;t there in a few minutes, check your spam folder. Already have an
+          account? Log in instead.
         </p>
+        <ResendConfirmation email={state.values?.email ?? ""} />
         <Link href="/login" className={buttonVariants({ className: "mt-2" })}>
           Go to log in
         </Link>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ResendConfirmation } from "@/app/(auth)/resend-confirmation";
 import { mentorApplyAction, type ActionState } from "@/app/(auth)/actions";
 
 const LEVELS = [
@@ -38,9 +39,11 @@ export function MentorApplyForm() {
       <div className="flex flex-col gap-3 text-center">
         <h1 className="font-display text-lg font-normal tracking-tight text-ink">Check your email</h1>
         <p className="text-pencil text-sm">
-          Confirm your email, then log in — your application will be waiting for an
-          admin to review.
+          We sent a confirmation link to{" "}
+          <span className="font-medium break-words text-graphite">{state.values?.email}</span>. Open it to send
+          your application to an admin. If it isn&apos;t there in a few minutes, check your spam folder.
         </p>
+        <ResendConfirmation email={state.values?.email ?? ""} />
         <Link href="/mentor/login" className={buttonVariants()}>
           Go to mentor log in
         </Link>

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
+import { isStrayAuthLink } from "@/lib/auth/confirm-link";
 
 /** ARCHITECTURE.md §4 — route guard. Centralises the "logged in? right role?"
  * checks; each app's pages still re-check (defense in depth, and the real
@@ -55,6 +56,12 @@ export async function proxy(request: NextRequest) {
   // through untouched instead of throwing on every route.
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
     return NextResponse.next();
+  }
+
+  if (isStrayAuthLink(pathname, request.nextUrl.searchParams)) {
+    const confirm = request.nextUrl.clone();
+    confirm.pathname = "/auth/confirm";
+    return NextResponse.redirect(confirm);
   }
 
   const { supabaseResponse, user, supabase } = await updateSession(request);

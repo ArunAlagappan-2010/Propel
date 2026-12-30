@@ -44,6 +44,28 @@ middleware no-ops (no session, no auth) — enough to work on design-system and 
    npx supabase gen types typescript --linked > src/lib/supabase/types.ts
    ```
 
+### Sign-up emails
+
+Supabase Auth sends the confirmation and password-reset emails; the app itself sends the
+parent-approval email. Both need a sender that may write to anyone (Resend without a verified
+domain only delivers to the Resend account owner, and sign-up then fails).
+
+- **Authentication → Emails → SMTP settings**: a verified Resend domain, or a mailbox such as
+  Gmail (`smtp.gmail.com`, port 465, with a Google app password).
+- **Authentication → URL Configuration**: Site URL = the live address; Redirect URLs =
+  `<live address>/**` and `http://localhost:3000/**`.
+- **Authentication → Emails → Templates**, so links work in any browser:
+  - Confirm signup: `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`
+  - Reset password: `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery`
+- In the app's environment: the same mailbox as `SMTP_*`, or `RESEND_API_KEY` with
+  `RESEND_FROM_EMAIL` on the verified domain.
+
+### First admin
+
+Admins can't sign up through the site. In Supabase, **Authentication → Users → Add user** (tick
+"Auto Confirm User"), then set `role = 'admin'`, `status = 'active'` on that person's row in
+`public.profiles`. They log in at `/admin/login` and set up two-factor login the first time.
+
 Every permission is enforced in Postgres RLS (see the policies in
 `supabase/migrations/`) — the app and middleware are convenience only, never the source of truth.
 

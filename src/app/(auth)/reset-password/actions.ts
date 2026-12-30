@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { z } from "zod";
+import { siteUrl } from "@/lib/site-url";
 import { textValue, type EchoedValues } from "@/lib/forms";
 
 const schema = z.object({ email: z.email("Enter a valid email") });
@@ -23,7 +24,7 @@ export async function requestPasswordResetAction(
 
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-    redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/confirm?next=/reset-password/confirm`,
+    redirectTo: `${siteUrl()}/auth/confirm?next=/reset-password/confirm`,
   });
   // Don't reveal whether the email exists either way — always report sent.
   if (error) console.error("[reset-password]", error.message);

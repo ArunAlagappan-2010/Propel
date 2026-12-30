@@ -15,6 +15,8 @@ import {
   sendEmail,
   parentConsentRequestEmail,
 } from "@/lib/services/email";
+import { siteUrl } from "@/lib/site-url";
+import { authErrorMessage } from "@/lib/auth/error-message";
 import { listValue, textValue, type EchoedValues } from "@/lib/forms";
 
 export type ActionState =
@@ -22,8 +24,13 @@ export type ActionState =
       error?: string;
       fieldErrors?: Record<string, string[] | undefined>;
       needsEmailConfirmation?: boolean;
+      /** Log-in was refused only because the address isn't confirmed yet. */
+      unconfirmed?: boolean;
     } & EchoedValues)
   | null;
+
+/** Where the link in a confirmation email brings people back to. */
+const confirmUrl = () => `${siteUrl()}/auth/confirm`;
 
 export async function signUpAction(
   _prev: ActionState,
@@ -52,12 +59,13 @@ export async function signUpAction(
     email,
     password,
     options: {
+      emailRedirectTo: confirmUrl(),
       data: { display_name: displayName, date_of_birth: dateOfBirth, role: "student" },
     },
   });
 
-  if (error) return { error: error.message, values };
-  if (!data.session) return { needsEmailConfirmation: true };
+  if (error) return { error: authErrorMessage(error), values };
+  if (!data.session) return { needsEmailConfirmation: true, values: { email } };
 
   redirect(await resolvePostLoginDestination());
 }
@@ -77,7 +85,13 @@ export async function logInAction(
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
-  if (error) return { error: error.message, values };
+  if (error) {
+    return {
+      error: authErrorMessage(error),
+      unconfirmed: error.code === "email_not_confirmed",
+      values,
+    };
+  }
 
   const outcome = loginOutcome(await resolvePostLoginDestination());
   if ("error" in outcome) {
@@ -86,6 +100,32 @@ export async function logInAction(
     return { error: outcome.error, values };
   }
   redirect(outcome.redirectTo);
+}
+
+export type ResendState = { sent?: boolean; error?: string } | null;
+
+/** Sends the confirmation link again. Never says whether the account exists. */
+export async function resendConfirmationAction(
+  _prev: ResendState,
+  formData: FormData,
+): Promise<ResendState> {
+  const parsed = parentConsentRequestSchema.shape.parentEmail.safeParse(formData.get("email"));
+  if (!parsed.success) return { error: "Enter a valid email" };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email: parsed.data,
+    options: { emailRedirectTo: confirmUrl() },
+  });
+  if (error) {
+    console.error("[resend-confirmation]", error.code, error.message);
+    if (error.code?.startsWith("over_")) return { error: authErrorMessage(error) };
+    if (/sending .*email/i.test(error.message)) {
+      return { error: "We couldn't send the email. Try again later." };
+    }
+  }
+  return { sent: true };
 }
 
 export async function logOutAction(): Promise<void> {
@@ -124,14 +164,19 @@ export async function requestParentConsentAction(
     .eq("id", user.id)
     .single();
 
-  const consentUrl = `${process.env.NEXT_PUBLIC_SITE_URL}/consent/${token}`;
-  await sendEmail(
-    parentConsentRequestEmail({
-      parentEmail: parsed.data.parentEmail,
-      studentDisplayName: profile?.display_name ?? "A student",
-      consentUrl,
-    }),
-  );
+  const consentUrl = `${siteUrl()}/consent/${token}`;
+  try {
+    await sendEmail(
+      parentConsentRequestEmail({
+        parentEmail: parsed.data.parentEmail,
+        studentDisplayName: profile?.display_name ?? "A student",
+        consentUrl,
+      }),
+    );
+  } catch (e) {
+    console.error("[parent-consent]", e);
+    return { error: "We couldn't send the email to your parent. Try again in a few minutes.", values };
+  }
 
   redirect("/consent-pending");
 }
@@ -166,10 +211,20 @@ export async function mentorApplyAction(
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { display_name: displayName, role: "mentor" } },
+    options: {
+      emailRedirectTo: confirmUrl(),
+      // The application travels with the account: there is no session to save
+      // it with until the email is confirmed. resolvePostLoginDestination() files it
+      // at the first log-in.
+      data: {
+        display_name: displayName,
+        role: "mentor",
+        mentor_application: { level, subjects, bio },
+      },
+    },
   });
-  if (error) return { error: error.message, values, listValues };
-  if (!data.session || !data.user) return { needsEmailConfirmation: true };
+  if (error) return { error: authErrorMessage(error), values, listValues };
+  if (!data.session || !data.user) return { needsEmailConfirmation: true, values: { email } };
 
   const { error: profileError } = await supabase.from("mentor_profiles").insert({
     user_id: data.user.id,

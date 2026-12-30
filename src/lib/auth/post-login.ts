@@ -1,6 +1,8 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import { isUnder18 } from "@/lib/validation/auth";
+import { isUnder18, mentorApplySchema } from "@/lib/validation/auth";
+
+const applicationSchema = mentorApplySchema.pick({ level: true, subjects: true, bio: true });
 
 /**
  * Where to send a signed-in user right now. Centralised so the signup flow,
@@ -31,11 +33,22 @@ export async function resolvePostLoginDestination(): Promise<string> {
   }
 
   if (profile.role === "mentor") {
-    const { data: mentorProfile } = await supabase
+    const { data: mentorProfile, error } = await supabase
       .from("mentor_profiles")
       .select("status")
       .eq("user_id", user.id)
-      .single();
+      .maybeSingle();
+    if (!mentorProfile && !error) {
+      // First log-in after confirming the email: file the application that was
+      // filled in at sign-up. The database starts it as pending.
+      const application = applicationSchema.safeParse(user.user_metadata?.mentor_application);
+      if (application.success) {
+        const { error: saveError } = await supabase
+          .from("mentor_profiles")
+          .insert({ user_id: user.id, ...application.data });
+        if (saveError) console.error("[mentor-application]", saveError.message);
+      }
+    }
     return mentorProfile?.status === "approved" ? "/mentor" : "/mentor/status";
   }
 

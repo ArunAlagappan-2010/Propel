@@ -5,14 +5,17 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ResendConfirmation } from "@/app/(auth)/resend-confirmation";
 import { logInAction, type ActionState } from "../actions";
 
 export function LoginForm({
   title = "Log in",
   subtitle = "Welcome back to your team.",
+  notice,
 }: {
   title?: string;
   subtitle?: string;
+  notice?: string;
 } = {}) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(
     logInAction,
@@ -20,14 +23,20 @@ export function LoginForm({
   );
 
   return (
+    <div className="flex flex-col gap-5">
     <form action={formAction} className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
         <h1 className="font-display text-lg font-normal tracking-tight text-ink">{title}</h1>
         <p className="text-pencil text-sm">{subtitle}</p>
       </div>
 
+      {notice && !state && (
+        <p role="status" className="border-l-2 border-highlighter pl-3 text-sm text-graphite">
+          {notice}
+        </p>
+      )}
       {state?.error && (
-        <p className="border-l-2 border-graphite pl-3 text-sm font-medium text-graphite">
+        <p role="alert" className="border-l-2 border-graphite pl-3 text-sm font-medium text-graphite">
           {state.error}
         </p>
       )}
@@ -74,5 +83,7 @@ export function LoginForm({
         </Link>
       </p>
     </form>
+      {state?.unconfirmed && <ResendConfirmation email={state.values?.email ?? ""} />}
+    </div>
   );
 }

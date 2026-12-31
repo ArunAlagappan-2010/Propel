@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { rememberBrowserAction } from "./actions";
 
 type Mode = "loading" | "enroll" | "verify";
 
@@ -20,6 +21,7 @@ export function AdminMfaForm() {
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const [remember, setRemember] = useState(true);
   // React runs this effect twice in development. Two concurrent enroll()
   // calls race, and the loser shows "factor already exists" even though the
   // winner worked. Only ever start one enrollment per mount.
@@ -94,6 +96,7 @@ export function AdminMfaForm() {
       return;
     }
 
+    if (remember) await rememberBrowserAction();
     router.push("/admin");
     router.refresh();
   }
@@ -153,6 +156,16 @@ export function AdminMfaForm() {
           required
         />
       </div>
+
+      <label className="flex items-start gap-2.5 text-sm text-graphite">
+        <input
+          type="checkbox"
+          checked={remember}
+          onChange={(e) => setRemember(e.target.checked)}
+          className="mt-1 accent-[var(--highlighter)]"
+        />
+        Don&apos;t ask again in this browser for 30 days. Untick on a shared computer.
+      </label>
 
       <Button type="submit" disabled={pending}>
         {pending ? "Verifying…" : "Verify and continue"}

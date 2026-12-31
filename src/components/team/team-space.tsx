@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Trash2 } from "lucide-react";
+import { formatDay } from "@/lib/format-day";
 import { createClient } from "@/lib/supabase/server";
 import {
   getTeamContext,
@@ -214,7 +215,7 @@ async function BoardTab({ ctx, path }: { ctx: TeamContext; path: string }) {
                     <p className="text-pencil mt-1 text-xs">
                       {milestoneTitle.get(t.milestone_id)}
                       {t.owner_id && ` · ${ctx.names.get(t.owner_id)?.name ?? "Teammate"}`}
-                      {t.due_on && ` · due ${new Date(t.due_on).toLocaleDateString()}`}
+                      {t.due_on && ` · due ${formatDay(t.due_on)}`}
                     </p>
                     {/* Buttons, not drag-and-drop: every move works from the keyboard. */}
                     <div className="mt-2 flex flex-wrap gap-1">
@@ -354,7 +355,7 @@ async function MilestonesTab({
                   </h3>
                   <p className="text-pencil text-xs">
                     {MILESTONE_LABEL[m.status]}
-                    {m.due_on && ` · due ${new Date(m.due_on).toLocaleDateString()}`}
+                    {m.due_on && ` · due ${formatDay(m.due_on)}`}
                   </p>
                 </div>
                 {viewerKind === "student" &&
@@ -396,7 +397,7 @@ async function MilestonesTab({
                       <p className="text-xs text-pencil">
                         {r.decision === "approved" ? "Approved" : "Changes requested"} by{" "}
                         {ctx.names.get(r.mentor_id)?.name ?? "your mentor"} ·{" "}
-                        {new Date(r.created_at).toLocaleDateString()}
+                        <LocalTime at={r.created_at} options={{ dateStyle: "medium" }} />
                       </p>
                       {r.comments && <p className="mt-1 text-graphite">{r.comments}</p>}
                     </li>

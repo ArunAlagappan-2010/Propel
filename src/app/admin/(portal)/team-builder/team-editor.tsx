@@ -28,8 +28,15 @@ export function TeamEditor({
   const router = useRouter();
   const byId = useMemo(() => new Map(candidates.map((c) => [c.id, c])), [candidates]);
   const [teams, setTeams] = useState<EditorTeam[]>(() =>
-    arrangement.map((members, i) => ({ name: `Team ${i + 1}`, members, mentorId: "" })),
+    arrangement
+      // The option may be older than the class list: drop anyone who has left.
+      .map((members) => members.filter((id) => candidates.some((c) => c.id === id)))
+      .filter((members) => members.length > 0)
+      .map((members, i) => ({ name: `Team ${i + 1}`, members, mentorId: "" })),
   );
+  // …and anyone who joined since then still needs a team.
+  const placed = new Set(teams.flatMap((t) => t.members));
+  const unplaced = candidates.filter((c) => !placed.has(c.id));
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
@@ -56,10 +63,38 @@ export function TeamEditor({
     });
   }
 
-  const anyWarnings = teams.some((t) => teamWarnings(t.members.map((id) => byId.get(id)!)).length);
+  const anyWarnings = teams.some((t) => teamWarnings(t.members.map((id) => byId.get(id)!).filter(Boolean)).length);
 
   return (
     <div className="space-y-4">
+      {unplaced.length > 0 && (
+        <section className="rounded-panel border border-rule bg-sheet p-4" aria-labelledby="unplaced-h">
+          <h3 id="unplaced-h" className="text-sm font-medium text-ink">No team yet</h3>
+          <p className="text-pencil mb-3 text-xs">
+            They joined after this option was made. Pick a team for each one, or go back and regenerate.
+          </p>
+          <ul className="space-y-2">
+            {unplaced.map((m) => (
+              <li key={m.id} className="flex items-center justify-between gap-2 text-sm">
+                <span className="min-w-0 truncate text-ink">{m.name}</span>
+                <label className="sr-only" htmlFor={`place-${m.id}`}>Team for {m.name}</label>
+                <select
+                  id={`place-${m.id}`}
+                  value=""
+                  onChange={(e) => move(m.id, Number(e.target.value))}
+                  className="rounded-control border border-rule bg-paper px-2 py-1 text-xs text-graphite"
+                >
+                  <option value="" disabled>Pick a team</option>
+                  {teams.map((x, i) => (
+                    <option key={i} value={i}>{x.name}</option>
+                  ))}
+                  <option value={teams.length}>New team</option>
+                </select>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <div className="grid gap-4 md:grid-cols-2">
         {teams.map((t, ti) => {
           const members = t.members.map((id) => byId.get(id)!).filter(Boolean);
@@ -138,7 +173,7 @@ export function TeamEditor({
         })}
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <Button onClick={confirm} disabled={pending}>
+        <Button onClick={confirm} disabled={pending || unplaced.length > 0}>
           {pending ? "Confirming…" : "Confirm teams"}
         </Button>
         {anyWarnings && <p className="text-pencil text-xs">Some teams have warnings. You can still confirm.</p>}

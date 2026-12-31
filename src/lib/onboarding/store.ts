@@ -54,7 +54,8 @@ export async function saveStudentProfile(
   }
 
   // Join the open cohort, if one exists (ARCHITECTURE.md §6: "added to the
-  // cohort waitlist" when enrolment is open; otherwise they just wait).
+  // cohort waitlist" when enrolment is open). Otherwise they wait, and the
+  // database adds them when an admin opens the next one.
   const { data: cohort } = await supabase
     .from("cohorts")
     .select("id")
@@ -63,12 +64,13 @@ export async function saveStudentProfile(
     .limit(1)
     .maybeSingle();
   if (cohort) {
-    await supabase
+    const { error: enrolError } = await supabase
       .from("enrolments")
       .upsert(
         { cohort_id: cohort.id, student_id: userId },
         { onConflict: "cohort_id,student_id", ignoreDuplicates: true },
       );
+    if (enrolError) console.error("[enrol]", enrolError.message);
   }
 
   try {

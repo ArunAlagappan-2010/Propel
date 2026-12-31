@@ -17,6 +17,7 @@ const TEXT: Record<string, string> = {
   milestone_changes_requested: "Your mentor asked for changes on a milestone",
   question_answered: "A mentor answered your team's question",
   project_complete: "Your project is complete. Your certificate is ready",
+  cohort_joined: "Enrolment is open and you're in the next cohort",
   team_ready: "Your team is ready. Say hello",
 };
 

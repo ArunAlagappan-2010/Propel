@@ -126,9 +126,10 @@ export function scoreArrangement(arr: Arrangement, byId: Map<string, Candidate>)
 }
 
 /** Team sizes for n students: as many 4s as possible, never under 3. */
-function teamSizes(n: number): number[] {
+export function teamSizes(n: number): number[] {
   if (n < 3) return n ? [n] : [];
-  const teams = Math.ceil(n / 4);
+  // 5 can't be split without a team of 2, so it stays one team.
+  const teams = n === 5 ? 1 : Math.ceil(n / 4);
   const sizes = Array(teams).fill(Math.floor(n / teams));
   for (let i = 0; i < n % teams; i++) sizes[i]++;
   return sizes;

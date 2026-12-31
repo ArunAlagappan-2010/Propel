@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Overview — Propel admin" };
 
 /** Admin Overview: cohorts, health and alerts (ARCHITECTURE.md §3, A1). */
 export default async function AdminOverview() {
-  const viewer = await requireAdmin();
+  await requireAdmin();
   const supabase = await createClient();
   const dayAgo = new Date(requestNow() - 86_400_000).toISOString();
   const twoWeeksAgo = new Date(requestNow() - 14 * 86_400_000).toISOString();

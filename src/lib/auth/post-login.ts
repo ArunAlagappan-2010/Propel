@@ -1,4 +1,5 @@
 import "server-only";
+import { adminCheckPassed } from "@/lib/auth/admin-check";
 import { createClient } from "@/lib/supabase/server";
 import { readCompleteDraft, saveStudentProfile } from "@/lib/onboarding/store";
 import { isUnder18, mentorApplySchema } from "@/lib/validation/auth";
@@ -29,9 +30,7 @@ export async function resolvePostLoginDestination(): Promise<string> {
   if (profile.status === "suspended") return "/login?suspended=1";
 
   if (profile.role === "admin") {
-    const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-    if (aal && aal.currentLevel !== "aal2") return "/admin/2fa";
-    return "/admin";
+    return (await adminCheckPassed()) ? "/admin" : "/admin/2fa";
   }
 
   if (profile.role === "mentor") {

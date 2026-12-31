@@ -8,6 +8,7 @@ import { Panel, EmptyState } from "@/components/layout/app-shell";
 import { Trail } from "@/components/team/trail";
 import { buttonVariants } from "@/components/ui/button";
 import { requestNow } from "@/lib/time";
+import { formatDay } from "@/lib/format-day";
 import { FinishSetup } from "./finish-setup";
 
 export const metadata: Metadata = { title: "Home — Propel" };
@@ -27,7 +28,11 @@ export default async function StudentHome() {
     .from("enrolments")
     .select("cohort_id, cohorts(name, status, starts_on)")
     .eq("student_id", viewer.id);
-  const cohort = enrolments?.[0]?.cohorts ?? null;
+  // The latest one, for students who have been in more than one.
+  const cohort =
+    (enrolments ?? [])
+      .flatMap((e) => e.cohorts ?? [])
+      .sort((a, b) => b.starts_on.localeCompare(a.starts_on))[0] ?? null;
 
   const teamId = await getMyTeamId(viewer.id);
   const ctx = teamId ? await getTeamContext(teamId) : null;
@@ -82,10 +87,10 @@ export default async function StudentHome() {
   let next: NextStep;
   if (!cohort) {
     next = {
-      title: "Join the next cohort",
-      detail: "You're on the waitlist. We'll email you the moment enrolment opens.",
-      href: "/app/onboarding/done",
-      cta: "Check enrolment",
+      title: "You're on the waitlist",
+      detail: "You'll join the next cohort automatically when enrolment opens, and get a notification here.",
+      href: "/app/learn",
+      cta: "Browse the idea bank",
     };
   } else if (!ctx) {
     next = {
@@ -181,7 +186,7 @@ export default async function StudentHome() {
               <p className="text-pencil text-xs">Current milestone</p>
               <p className="text-graphite">
                 {current
-                  ? `${current.title} · ${MILESTONE_LABEL[current.status]}${current.due_on ? ` · due ${new Date(current.due_on).toLocaleDateString()}` : ""}`
+                  ? `${current.title} · ${MILESTONE_LABEL[current.status]}${current.due_on ? ` · due ${formatDay(current.due_on)}` : ""}`
                   : "None open"}
               </p>
             </li>

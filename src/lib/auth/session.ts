@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { resolvePostLoginDestination } from "@/lib/auth/post-login";
 import type { Database } from "@/lib/supabase/types";
+import { adminCheckPassed } from "@/lib/auth/admin-check";
 
 export type Role = Database["public"]["Enums"]["propel_role"];
 
@@ -76,7 +77,10 @@ export async function requireMentor(): Promise<Viewer> {
   const viewer = await getViewer();
   if (!viewer) redirect("/mentor/login");
   if (viewer.status === "suspended") redirect("/login?suspended=1");
-  if (viewer.role === "admin") return viewer;
+  if (viewer.role === "admin") {
+    if (!(await adminCheckPassed())) redirect("/admin/2fa");
+    return viewer;
+  }
   if (viewer.role !== "mentor") redirect("/app");
   const supabase = await createClient();
   const { data: mp } = await supabase
@@ -93,9 +97,7 @@ export async function requireAdmin(): Promise<Viewer> {
   const viewer = await getViewer();
   if (!viewer) redirect("/admin/login");
   if (viewer.role !== "admin") notFound();
-  const supabase = await createClient();
-  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (aal && aal.currentLevel !== "aal2") redirect("/admin/2fa");
+  if (!(await adminCheckPassed())) redirect("/admin/2fa");
   return viewer;
 }
 

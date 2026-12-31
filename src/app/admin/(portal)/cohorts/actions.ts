@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { adminCheckPassed } from "@/lib/auth/admin-check";
 import { createClient } from "@/lib/supabase/server";
 import { z } from "zod";
 import type { Database } from "@/lib/supabase/types";
@@ -37,6 +38,7 @@ async function requireAdmin() {
     .eq("id", user.id)
     .single();
   if (profile?.role !== "admin") throw new Error("Admins only");
+  if (!(await adminCheckPassed())) throw new Error("Two-factor sign-in required");
   return supabase;
 }
 
@@ -58,19 +60,40 @@ export async function createCohortAction(
     starts_on: parsed.data.startsOn,
     weeks: parsed.data.weeks,
   });
-  if (error) return { error: error.message, values };
+  if (error) {
+    console.error("[create-cohort]", error.message);
+    return { error: "Couldn't create the cohort. Try again.", values };
+  }
 
   revalidatePath("/admin/cohorts");
   // No values on success: the form should clear, ready for the next cohort.
   return null;
 }
 
-export async function setCohortStatusAction(cohortId: string, status: CohortStatus) {
+export async function setCohortStatusAction(
+  cohortId: string,
+  status: CohortStatus,
+): Promise<{ error?: string }> {
   const supabase = await requireAdmin();
-  await supabase.from("cohorts").update({ status }).eq("id", cohortId);
+  if (status === "active") {
+    // Confirming teams is what starts a cohort. Without teams its students
+    // would wait for one forever.
+    const { count } = await supabase
+      .from("teams")
+      .select("id", { count: "exact", head: true })
+      .eq("cohort_id", cohortId);
+    if (!count) return { error: "Build the teams first." };
+  }
+  // Opening enrolment also adds everyone on the waitlist (database trigger).
+  const { error } = await supabase.from("cohorts").update({ status }).eq("id", cohortId);
+  if (error) {
+    console.error("[cohort-status]", error.message);
+    return { error: "Couldn't update the cohort. Try again." };
+  }
   await supabase.rpc("log_audit_event", {
     p_action: "cohort_status_changed",
     p_detail: { cohort_id: cohortId, status },
   });
   revalidatePath("/admin/cohorts");
+  return {};
 }

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { adminCheckPassed } from "@/lib/auth/admin-check";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/types";
 import {
@@ -24,8 +25,7 @@ async function adminClient() {
   if (profile?.role !== "admin") throw new Error("Admins only");
   // Same second-factor rule as the admin pages (requireAdmin) — a password
   // alone must not be enough to call admin actions directly.
-  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (aal?.currentLevel !== "aal2") throw new Error("Two-factor sign-in required");
+  if (!(await adminCheckPassed())) throw new Error("Two-factor sign-in required");
   return { supabase, userId: user.id };
 }
 
@@ -100,6 +100,7 @@ const confirmSchema = z.object({
  * Confirm teams (ARCHITECTURE.md §8): lock teams, give roles, assign a mentor
  * (or the admin as interim mentor), set up each project, pick the check-in
  * time from the best shared slot, notify students, move the cohort to active.
+ * The database refuses if any active student in the cohort has no team.
  */
 export async function confirmTeamsAction(payload: string): Promise<{ error?: string }> {
   let json: unknown;
@@ -110,46 +111,29 @@ export async function confirmTeamsAction(payload: string): Promise<{ error?: str
   }
   const parsed = confirmSchema.safeParse(json);
   if (!parsed.success) return { error: "Every team needs a name and at least one member." };
-  const { supabase, userId } = await adminClient();
+  const { supabase } = await adminClient();
   const { cohortId, teams } = parsed.data;
 
-  const { count: existing } = await supabase
-    .from("teams")
-    .select("id", { count: "exact", head: true })
-    .eq("cohort_id", cohortId);
-  if (existing) return { error: "This cohort already has teams." };
-
-  const { data: cohort } = await supabase.from("cohorts").select("weeks").eq("id", cohortId).single();
-  const candidates = await loadCandidates(cohortId);
-  const byId = new Map(candidates.map((c) => [c.id, c]));
-
-  for (const t of teams) {
-    const members = t.members.map((id) => byId.get(id)).filter((m): m is Candidate => Boolean(m));
-    const slot = describeSlot(sharedSlots(members)[0]);
-    const { data: team, error } = await supabase
-      .from("teams")
-      .insert({ cohort_id: cohortId, name: t.name, checkin_day_time: slot })
-      .select("id")
-      .single();
-    if (error || !team) return { error: `Couldn't create ${t.name}.` };
-
-    const roles = assignRoles(members);
-    await supabase.from("team_members").insert(
-      members.map((m) => ({ team_id: team.id, student_id: m.id, team_role: roles.get(m.id)! })),
-    );
-    await supabase.from("team_mentors").insert({
-      team_id: team.id,
-      mentor_id: t.mentorId ?? userId,
-      is_interim_admin: !t.mentorId,
-    });
-    await supabase.rpc("create_team_project", { p_team: team.id, p_weeks: cohort?.weeks ?? 10 });
-    await supabase.from("notifications").insert(
-      members.map((m) => ({ user_id: m.id, type: "team_ready", link: "/app/team/chat" })),
-    );
+  const byId = new Map((await loadCandidates(cohortId)).map((c) => [c.id, c]));
+  // One database call, so a failure part-way never leaves half the teams behind.
+  const { error } = await supabase.rpc("confirm_teams", {
+    p_cohort: cohortId,
+    p_teams: teams.map((t) => {
+      const members = t.members.map((id) => byId.get(id)).filter((m): m is Candidate => Boolean(m));
+      const roles = assignRoles(members);
+      return {
+        name: t.name,
+        slot: describeSlot(sharedSlots(members)[0]),
+        mentor: t.mentorId,
+        members: t.members.map((id) => ({ id, role: roles.get(id) ?? "builder" })),
+      };
+    }),
+  });
+  if (error) {
+    console.error("[confirm-teams]", error.message);
+    // P0001: one of the function's own messages, written for the admin.
+    return { error: error.code === "P0001" ? error.message : "Couldn't create the teams. Nothing was changed, so try again." };
   }
-
-  await supabase.from("cohorts").update({ status: "active" }).eq("id", cohortId);
-  await supabase.from("team_suggestions").delete().eq("cohort_id", cohortId);
   await audit(supabase, "teams_confirmed", { cohort_id: cohortId, teams: teams.length });
   revalidatePath("/admin/team-builder");
   revalidatePath("/admin/cohorts");
@@ -159,12 +143,18 @@ export async function confirmTeamsAction(payload: string): Promise<{ error?: str
 export async function assignMentorAction(teamId: string, formData: FormData) {
   const { supabase, userId } = await adminClient();
   const mentorId = String(formData.get("mentorId") ?? "");
-  await supabase.from("team_mentors").delete().eq("team_id", teamId);
-  await supabase.from("team_mentors").insert({
+  // Add the new mentor before removing the old one, so a failure never leaves
+  // the team without anybody.
+  const { error } = await supabase.from("team_mentors").upsert({
     team_id: teamId,
     mentor_id: mentorId || userId,
     is_interim_admin: !mentorId,
   });
+  if (error) {
+    console.error("[assign-mentor]", error.message);
+    return;
+  }
+  await supabase.from("team_mentors").delete().eq("team_id", teamId).neq("mentor_id", mentorId || userId);
   await audit(supabase, "mentor_assigned", { team_id: teamId, mentor_id: mentorId || userId });
   revalidatePath("/admin/team-builder");
 }

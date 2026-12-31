@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { formatDay } from "@/lib/format-day";
 import { CreateCohortForm } from "./create-cohort-form";
 import { CohortRowActions } from "./cohort-row-actions";
 
@@ -66,7 +67,7 @@ export default async function AdminCohortsPage() {
               <div>
                 <p className="font-medium text-graphite">{c.name}</p>
                 <p className="text-pencil text-xs">
-                  Starts {new Date(c.starts_on).toLocaleDateString()} · {c.weeks} weeks ·{" "}
+                  Starts {formatDay(c.starts_on)} · {c.weeks} weeks ·{" "}
                   {enrolmentCounts.get(c.id) ?? 0} enrolled · {STATUS_LABEL[c.status]}
                 </p>
               </div>

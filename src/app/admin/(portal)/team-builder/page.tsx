@@ -120,6 +120,7 @@ export default async function TeamBuilderPage(props: PageProps<"/admin/team-buil
       {picked ? (
         <Panel title="Edit and confirm">
           <TeamEditor
+            key={picked.id}
             cohortId={cohort.id}
             candidates={candidates}
             arrangement={picked.arrangement as string[][]}

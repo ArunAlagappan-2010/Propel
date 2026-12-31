@@ -1260,6 +1260,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_check_passed: { Args: never; Returns: boolean }
+      confirm_teams: { Args: { p_cohort: string; p_teams: Json }; Returns: undefined }
+      trust_admin_browser: { Args: never; Returns: string }
+      use_trusted_admin_browser: { Args: { p_token: string }; Returns: boolean }
       activate_adult_student: {
         Args: Record<PropertyKey, never>
         Returns: undefined

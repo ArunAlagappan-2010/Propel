@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { NOT_IN_SEARCH } from "@/lib/seo";
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import { adminCheckPassed } from "@/lib/auth/admin-check";
 import { createClient } from "@/lib/supabase/server";
 import { Logo } from "@/components/brand/logo";
 import { AdminMfaForm } from "./admin-mfa-form";
@@ -22,8 +23,7 @@ export default async function Admin2faPage() {
     .single();
   if (profile?.role !== "admin") redirect("/");
 
-  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (aal && aal.currentLevel === "aal2") redirect("/admin");
+  if (await adminCheckPassed()) redirect("/admin");
 
   return (
     <div className="flex min-h-screen flex-col items-center bg-paper px-6 py-16">

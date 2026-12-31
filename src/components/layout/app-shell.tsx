@@ -10,7 +10,7 @@ import { NavLinks, type NavItem } from "./nav-links";
 /**
  * The frame every signed-in portal shares: one floating glass top bar with
  * the wordmark, the
- * nav (its own scrolling row on phones), notifications and log out. No side
+ * nav (its own scrolling row below lg), notifications and log out. No side
  * bar. Student, mentor and admin differ only in `nav`.
  */
 export async function AppShell({
@@ -38,12 +38,12 @@ export async function AppShell({
       <Backdrop calm />
       <header className="sticky top-0 z-20 isolate px-3 pt-3 md:px-6">
         <div aria-hidden className="top-blur" />
-        <div className="glass-island mx-auto w-full max-w-5xl rounded-panel md:rounded-full">
+        <div className="glass-island mx-auto w-full max-w-5xl rounded-panel lg:rounded-full">
           <div className="flex h-14 items-center gap-6 ps-5 pe-2">
             <Link href={homeHref} className="shrink-0 rounded-control" aria-label="Propel home">
               <Logo wordmarkClassName="text-base" />
             </Link>
-            <div className="hidden min-w-0 flex-1 md:block">
+            <div className="hidden min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] lg:block">
               <NavLinks items={nav} />
             </div>
             <div className="ms-auto flex shrink-0 items-center gap-1">
@@ -68,7 +68,7 @@ export async function AppShell({
               </form>
             </div>
           </div>
-          <div className="overflow-x-auto px-2 pb-2 [scrollbar-width:none] md:hidden">
+          <div className="overflow-x-auto px-2 pb-2 [scrollbar-width:none] lg:hidden">
             <NavLinks items={nav} />
           </div>
         </div>

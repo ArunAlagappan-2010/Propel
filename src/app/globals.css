@@ -297,3 +297,35 @@
     display: none;
   }
 }
+
+/* Code colours in the file viewer. */
+.hljs-propel .hljs-comment,
+.hljs-propel .hljs-quote {
+  color: var(--pencil);
+  font-style: italic;
+}
+.hljs-propel .hljs-keyword,
+.hljs-propel .hljs-selector-tag,
+.hljs-propel .hljs-built_in,
+.hljs-propel .hljs-tag,
+.hljs-propel .hljs-name {
+  color: #b9a5ff;
+}
+.hljs-propel .hljs-string,
+.hljs-propel .hljs-regexp,
+.hljs-propel .hljs-addition {
+  color: #b7dd8b;
+}
+.hljs-propel .hljs-number,
+.hljs-propel .hljs-literal,
+.hljs-propel .hljs-symbol,
+.hljs-propel .hljs-deletion {
+  color: #f2b27a;
+}
+.hljs-propel .hljs-title,
+.hljs-propel .hljs-section,
+.hljs-propel .hljs-attr,
+.hljs-propel .hljs-attribute,
+.hljs-propel .hljs-variable.language_ {
+  color: #8fc7f5;
+}

@@ -2,13 +2,14 @@ import { LocalTime } from "@/components/local-time";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
+import { NOT_IN_SEARCH } from "@/lib/seo";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/auth/session";
 import { markNotificationsReadAction } from "@/lib/actions/student";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 
-export const metadata: Metadata = { title: "Notifications — Propel" };
+export const metadata: Metadata = { title: "Notifications — Propel", robots: NOT_IN_SEARCH };
 
 const TEXT: Record<string, string> = {
   milestone_submitted: "A team submitted a milestone for review",

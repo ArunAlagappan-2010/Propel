@@ -27,6 +27,9 @@ const PUBLIC_PREFIXES = [
   "/api/certificates",
   "/api/cron",
   "/manifest.webmanifest",
+  "/robots.txt",
+  "/sitemap.xml",
+  "/opengraph-image",
 ];
 
 function isPublic(pathname: string): boolean {
@@ -65,12 +68,21 @@ export async function proxy(request: NextRequest) {
 
   const { supabaseResponse, user, supabase } = await updateSession(request);
 
+  // Renewing a session replaces its token, and the old one stops working. Every
+  // answer has to carry the new cookies, redirects too, or the visitor is
+  // logged out on their next page.
+  const keepSession = (response: NextResponse) => {
+    for (const cookie of supabaseResponse.cookies.getAll()) response.cookies.set(cookie);
+    return response;
+  };
+  const goTo = (path: string) => keepSession(NextResponse.redirect(new URL(path, request.url)));
+
   if (isPublic(pathname)) {
     return supabaseResponse;
   }
 
   if (!user) {
-    return NextResponse.redirect(new URL(loginFor(pathname), request.url));
+    return goTo(loginFor(pathname));
   }
 
   const { data: profile } = await supabase
@@ -80,7 +92,7 @@ export async function proxy(request: NextRequest) {
     .single();
 
   if (!profile) {
-    return NextResponse.redirect(new URL(loginFor(pathname), request.url));
+    return goTo(loginFor(pathname));
   }
 
   const inAdmin = pathname.startsWith("/admin");
@@ -88,13 +100,13 @@ export async function proxy(request: NextRequest) {
   const inApp = pathname.startsWith("/app");
 
   if (inAdmin && profile.role !== "admin") {
-    return new NextResponse("Not found", { status: 404 });
+    return keepSession(new NextResponse("Not found", { status: 404 }));
   }
   if (inMentor && profile.role !== "mentor" && profile.role !== "admin") {
-    return NextResponse.redirect(new URL(homeFor(profile.role), request.url));
+    return goTo(homeFor(profile.role));
   }
   if (inApp && profile.role !== "student") {
-    return NextResponse.redirect(new URL(homeFor(profile.role), request.url));
+    return goTo(homeFor(profile.role));
   }
 
   return supabaseResponse;
@@ -102,6 +114,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|icon.svg|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|pdfjs/|favicon.ico|icon.svg|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

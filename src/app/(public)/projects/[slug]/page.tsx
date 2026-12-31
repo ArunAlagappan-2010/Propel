@@ -32,7 +32,7 @@ async function load(slug: string) {
 export async function generateMetadata(props: PageProps<"/projects/[slug]">): Promise<Metadata> {
   const { slug } = await props.params;
   const p = await load(slug);
-  return p ? { title: `${p.question ?? p.team} — Propel`, description: p.abstract ?? p.summary ?? undefined } : {};
+  return p ? { title: `${p.question ?? p.team} — Propel`, description: p.abstract ?? p.summary ?? undefined, alternates: { canonical: `/projects/${slug}` } } : {};
 }
 
 export default async function ProjectPage(props: PageProps<"/projects/[slug]">) {

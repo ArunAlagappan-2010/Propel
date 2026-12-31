@@ -21,6 +21,13 @@ export default async function StudentTeamPage(props: PageProps<"/app/team/[tab]"
     );
   }
   return (
-    <TeamSpace teamId={teamId} tab={tab} basePath="/app/team" viewerId={viewer.id} viewerKind="student" />
+    <TeamSpace
+      teamId={teamId}
+      tab={tab}
+      basePath="/app/team"
+      viewerId={viewer.id}
+      viewerKind="student"
+      search={await props.searchParams}
+    />
   );
 }

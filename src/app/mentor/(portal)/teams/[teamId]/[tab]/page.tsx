@@ -13,6 +13,7 @@ export default async function MentorTeamPage(props: PageProps<"/mentor/teams/[te
       basePath={`/mentor/teams/${teamId}`}
       viewerId={viewer.id}
       viewerKind={viewer.role === "admin" ? "admin" : "mentor"}
+      search={await props.searchParams}
     />
   );
 }

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Menu } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { ActionButton, ActionLink } from "./action";
+import { SessionLink } from "./session-link";
 import s from "./public.module.css";
 
 const LINKS = [
@@ -30,7 +31,7 @@ export function SiteHeader() {
                 {l.label}
               </ActionLink>
             ))}
-            <ActionLink href="/login">Log in</ActionLink>
+            <SessionLink />
           </nav>
           <ActionLink href="/mentor/apply" className={`${s.mentorLink} hidden sm:inline-flex`}>
             Become a mentor
@@ -52,7 +53,7 @@ export function SiteHeader() {
             {l.label}
           </ActionLink>
         ))}
-        <ActionLink href="/login">Log in</ActionLink>
+        <SessionLink />
         <ActionLink href="/mentor/apply" className={`${s.mentorLink} mt-2`}>
           Become a mentor
         </ActionLink>

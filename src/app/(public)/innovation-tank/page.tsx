@@ -1,15 +1,17 @@
-import type { Metadata } from "next";
+import { publicPage } from "@/lib/seo";
 import { PublicShell } from "@/components/layout/public-shell";
 import { PageHead, PageSection } from "@/components/public/page-head";
 import { StageTrail } from "@/components/public/stage-trail";
 import { TANK_STAGES } from "@/components/landing/stages";
 import s from "@/components/public/public.module.css";
 
-export const metadata: Metadata = {
-  title: "Innovation Tank — Propel",
+export const metadata = publicPage({
+  title: "Innovation Tank — research workshops for schools, by Propel",
   description:
-    "Around four 60-minute sessions that take students from a research question to a presentation in front of judges.",
-};
+    "Around four 60-minute sessions, inspired by design thinking, that take school students from a research question to a presentation in front of judges.",
+  path: "/innovation-tank",
+  keywords: ["research workshop for schools", "student innovation program", "design thinking for students"],
+});
 
 export default function InnovationTankPage() {
   return (

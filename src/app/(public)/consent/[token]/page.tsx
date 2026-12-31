@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { NOT_IN_SEARCH } from "@/lib/seo";
 import { createClient } from "@/lib/supabase/server";
 import { FormFrame } from "@/components/public/form-frame";
 import { ConsentDecisionForm } from "./consent-decision-form";
 
-export const metadata: Metadata = { title: "Parent approval — Propel" };
+export const metadata: Metadata = { title: "Parent approval — Propel", robots: NOT_IN_SEARCH };
 
 export default async function ConsentTokenPage({
   params,

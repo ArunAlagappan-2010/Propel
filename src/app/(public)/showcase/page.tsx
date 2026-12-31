@@ -1,11 +1,15 @@
-import type { Metadata } from "next";
+import { publicPage } from "@/lib/seo";
 import { createClient } from "@/lib/supabase/server";
 import { PublicShell } from "@/components/layout/public-shell";
 import { PageHead } from "@/components/public/page-head";
 import { TextLink } from "@/components/public/action";
 import s from "@/components/public/public.module.css";
 
-export const metadata: Metadata = { title: "Showcases — Propel" };
+export const metadata = publicPage({
+  title: "Showcase Day — student research presentations, Propel",
+  description: "At Showcase Day, Propel's student teams present the research they've done with their mentors.",
+  path: "/showcase",
+});
 
 export default async function ShowcaseArchive() {
   const supabase = await createClient();

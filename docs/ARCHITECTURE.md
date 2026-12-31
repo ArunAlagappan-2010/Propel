@@ -139,7 +139,7 @@ flowchart TD
 
     subgraph STUDENT["Student /app"]
         S1["Home - next step, this week, team pulse"]
-        S2["My team - Chat | Board | Notes | Sources | Files | Check-ins"]
+        S2["My team - Chat | Board | Milestones | Notes | Files | Check-ins"]
         S3["Mentors - Ask a question | Office hours"]
         S4["Learn - skill lessons, idea bank"]
         S5["Showcase - schedule, my slot, past showcases"]

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { NOT_IN_SEARCH } from "@/lib/seo";
 import { createClient } from "@/lib/supabase/server";
 import { PublicShell } from "@/components/layout/public-shell";
 import { PageHead } from "@/components/public/page-head";
@@ -7,7 +8,7 @@ import s from "@/components/public/public.module.css";
 import { Logo } from "@/components/brand/logo";
 import { PrintButton } from "./print-button";
 
-export const metadata: Metadata = { title: "Certificate — Propel" };
+export const metadata: Metadata = { title: "Certificate — Propel", robots: NOT_IN_SEARCH };
 
 type Cert = { code: string; name: string; project: string | null; team: string; cohort: string; starts_on: string; weeks: number; slug: string | null };
 

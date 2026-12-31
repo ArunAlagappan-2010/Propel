@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { NOT_IN_SEARCH } from "@/lib/seo";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { Logo } from "@/components/brand/logo";
 import { AdminMfaForm } from "./admin-mfa-form";
 
-export const metadata: Metadata = { title: "Two-factor login — Propel admin" };
+export const metadata: Metadata = { title: "Two-factor login — Propel admin", robots: NOT_IN_SEARCH };
 
 export default async function Admin2faPage() {
   const supabase = await createClient();

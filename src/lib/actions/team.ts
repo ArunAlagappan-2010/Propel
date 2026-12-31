@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { isProjectPath } from "@/lib/upload";
 import type { Database } from "@/lib/supabase/types";
 
 /**
@@ -149,77 +148,6 @@ export async function saveNotesAction(projectId: string, text: string) {
     .from("notes")
     .upsert({ project_id: projectId, content: { text, saved_at: new Date().toISOString() } });
   return error ? { error: "Couldn't save your notes." } : { ok: true };
-}
-
-// Sources ----------------------------------------------------------------------
-const sourceSchema = z.object({
-  projectId: z.string().uuid(),
-  title: z.string().trim().min(1, "Add the title").max(300),
-  authors: z.string().trim().max(300).optional(),
-  year: z.string().trim().optional(),
-  url: z
-    .string()
-    .trim()
-    .url("That link doesn't look right")
-    .refine((v) => /^https?:\/\//i.test(v), "Links must start with http:// or https://")
-    .optional()
-    .or(z.literal("")),
-});
-
-function apaCitation(authors: string, year: string, title: string, url: string) {
-  const a = authors || "Unknown author";
-  const y = year ? `(${year})` : "(n.d.)";
-  return `${a} ${y}. ${title}.${url ? ` ${url}` : ""}`;
-}
-
-export async function addSourceAction(path: string, _prev: FormState, formData: FormData) {
-  const parsed = sourceSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return { error: parsed.error.issues[0].message };
-  const { projectId, title, authors = "", year = "", url = "" } = parsed.data;
-  const yearNum = year ? Number(year) : null;
-  if (yearNum !== null && (!Number.isInteger(yearNum) || yearNum < 1000 || yearNum > 2100)) {
-    return { error: "Year should be four digits" };
-  }
-  const { supabase } = await userClient();
-  const { error } = await supabase.from("sources").insert({
-    project_id: projectId,
-    title,
-    authors: authors || null,
-    year: yearNum,
-    url: url || null,
-    citation_apa: apaCitation(authors, year, title, url),
-  });
-  if (error) return { error: "Couldn't add the source." };
-  refresh(path);
-  return { ok: true };
-}
-
-export async function deleteSourceAction(path: string, sourceId: string) {
-  const { supabase } = await userClient();
-  await supabase.from("sources").delete().eq("id", sourceId);
-  refresh(path);
-}
-
-// Files ----------------------------------------------------------------------
-/** Records a file the browser has already put in Storage (see UploadForm). */
-export async function uploadFileAction(path: string, _prev: FormState, formData: FormData) {
-  const projectId = String(formData.get("projectId") ?? "");
-  const storagePath = String(formData.get("storagePath") ?? "");
-  if (!isProjectPath(projectId, storagePath)) return { error: "Choose a file first" };
-  const { supabase } = await userClient();
-  const { error } = await supabase
-    .from("files")
-    .insert({ project_id: projectId, storage_path: storagePath });
-  if (error) return { error: "Couldn't save the file. Try again." };
-  refresh(path);
-  return { ok: true };
-}
-
-export async function deleteFileAction(path: string, fileId: string, storagePath: string) {
-  const { supabase } = await userClient();
-  await supabase.storage.from("project-files").remove([storagePath]);
-  await supabase.from("files").delete().eq("id", fileId);
-  refresh(path);
 }
 
 // Check-ins and progress updates ---------------------------------------------

@@ -4,6 +4,35 @@ import { StageTrail } from "@/components/public/stage-trail";
 import { STAGES } from "@/components/landing/stages";
 import { ActionButton, ActionLink, TextLink } from "@/components/public/action";
 import s from "@/components/public/public.module.css";
+import { DESCRIPTION, SITE_NAME, publicPage } from "@/lib/seo";
+import { siteUrl } from "@/lib/site-url";
+
+export const metadata = publicPage({
+  title: "Propel — free research program for high school students",
+  description: DESCRIPTION,
+  path: "/",
+});
+
+/** Tells search engines who runs the site, in their own format. */
+const STRUCTURED = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "EducationalOrganization",
+      "@id": `${siteUrl()}/#organization`,
+      name: SITE_NAME,
+      url: siteUrl(),
+      logo: `${siteUrl()}/icon.png`,
+      description: DESCRIPTION,
+    },
+    {
+      "@type": "WebSite",
+      name: SITE_NAME,
+      url: siteUrl(),
+      publisher: { "@id": `${siteUrl()}/#organization` },
+    },
+  ],
+};
 
 const POINTS = [
   {
@@ -23,6 +52,10 @@ const POINTS = [
 export default function Home() {
   return (
     <PublicShell hero>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED).replace(/</g, "\\u003c") }}
+      />
       {/* Hero: the word the backdrop draws (the cursor's wake slits it), then the pitch. */}
       <section
         data-contrast-scope
@@ -45,7 +78,7 @@ export default function Home() {
       <div data-contrast-scope className="flex flex-col gap-28 px-4 pt-28 sm:gap-40 sm:px-6 sm:pt-40">
         <section aria-labelledby="platform" className="grid gap-14 lg:grid-cols-12 lg:gap-x-8">
           <h2 id="platform" className="sr-only">
-            What Propel is
+            A free, student-led research program
           </h2>
           <p className={`${s.lead} max-w-[34rem] lg:col-span-6`}>For students aged 11 to 22.</p>
           <dl className="flex max-w-[34rem] flex-col gap-8 lg:col-span-5 lg:col-start-8">

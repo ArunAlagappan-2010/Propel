@@ -13,6 +13,7 @@ export default async function AdminTeamPage(props: PageProps<"/admin/teams/[team
       basePath={`/admin/teams/${teamId}`}
       viewerId={viewer.id}
       viewerKind="admin"
+      search={await props.searchParams}
     />
   );
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { QuietLink } from "./action";
+import { SessionLink } from "./session-link";
 import s from "./public.module.css";
 
 /**
@@ -22,7 +23,7 @@ export function SiteFooter() {
           <QuietLink href="/showcase">Showcase</QuietLink>
           <QuietLink href="/about">About us</QuietLink>
           <QuietLink href="/mentor/apply">Become a mentor</QuietLink>
-          <QuietLink href="/login">Log in</QuietLink>
+          <SessionLink quiet />
         </nav>
       </div>
       <p className={`${s.meta} px-4 pb-10 sm:px-6`}>© Propel {new Date().getFullYear()}</p>

@@ -126,7 +126,8 @@ export async function resendConfirmationAction(
 
 export async function logOutAction(): Promise<void> {
   const supabase = await createClient();
-  await supabase.auth.signOut();
+  // This device only: logging out of a school computer shouldn't log out a phone.
+  await supabase.auth.signOut({ scope: "local" });
   redirect("/login");
 }
 

@@ -98,3 +98,17 @@ provider it does nothing.
 
 The three cards are in `src/app/(public)/about/people.ts`. Photos go in
 `public/team/`.
+
+## Google Search
+
+Public pages carry their own titles, descriptions and canonical addresses (`src/lib/seo.ts`), and `/sitemap.xml` lists them. Portals, log-in pages, certificates and portfolios ask not to be listed, because they name students.
+
+To get listed:
+
+1. In [Google Search Console](https://search.google.com/search-console), add the site as a **URL prefix** property and choose **HTML tag**.
+2. Put only the tag's `content` value in Vercel as `GOOGLE_SITE_VERIFICATION`, redeploy, then click **Verify**.
+3. Under **Sitemaps**, submit `sitemap.xml`.
+
+## My projects
+
+`/app/projects` and the team space's Files tab share `src/components/library`. Files go from the browser to the `project-files` bucket. Every save is a row in `file_versions` with its readable text, and the contribution shares compare those versions (`src/lib/library/contributions.ts`). `npm run dev` and `npm run build` first copy PDF.js's files to `public/pdfjs`.

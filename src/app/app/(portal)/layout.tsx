@@ -4,6 +4,7 @@ import { requireStudentHome } from "@/lib/auth/session";
 const NAV = [
   { href: "/app", label: "Home", exact: true },
   { href: "/app/team", label: "My team" },
+  { href: "/app/projects", label: "My projects" },
   { href: "/app/mentors", label: "Mentors" },
   { href: "/app/learn", label: "Learn" },
   { href: "/app/showcase", label: "Showcase" },

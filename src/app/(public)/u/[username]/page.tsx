@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { NOT_IN_SEARCH } from "@/lib/seo";
 import { createClient } from "@/lib/supabase/server";
 import { PublicShell } from "@/components/layout/public-shell";
 import { PageHead } from "@/components/public/page-head";
@@ -25,7 +26,8 @@ async function load(username: string) {
 export async function generateMetadata(props: PageProps<"/u/[username]">): Promise<Metadata> {
   const { username } = await props.params;
   const p = await load(username);
-  return p ? { title: `${p.name} — Propel portfolio` } : {};
+  // Shared by link: a student's name shouldn't lead strangers here from a search.
+  return { robots: NOT_IN_SEARCH, ...(p ? { title: `${p.name} — Propel portfolio` } : {}) };
 }
 
 export default async function PortfolioPublicPage(props: PageProps<"/u/[username]">) {

@@ -63,3 +63,6 @@ next-env.d.ts
 /scripts/*propagande*
 /scripts/check-charcoal-share.py
 /docs/research/
+
+# PDF viewer files, copied from node_modules by scripts/copy-pdfjs.mjs
+/public/pdfjs/

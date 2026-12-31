@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { NOT_IN_SEARCH } from "@/lib/seo";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -6,7 +7,7 @@ import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { logOutAction } from "@/app/(auth)/actions";
 
-export const metadata: Metadata = { title: "Application status — Propel" };
+export const metadata: Metadata = { title: "Application status — Propel", robots: NOT_IN_SEARCH };
 
 export default async function MentorStatusPage() {
   const supabase = await createClient();

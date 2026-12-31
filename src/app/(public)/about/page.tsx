@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPage } from "@/lib/seo";
 import Image from "next/image";
 import { UserRound } from "lucide-react";
 import { PublicShell } from "@/components/layout/public-shell";
@@ -7,10 +7,11 @@ import { ActionButton } from "@/components/public/action";
 import s from "@/components/public/public.module.css";
 import { PEOPLE, type Person } from "./people";
 
-export const metadata: Metadata = {
-  title: "About us — Propel",
-  description: "Propel is a free, student-led research program for high school students.",
-};
+export const metadata = publicPage({
+  title: "About us — Propel, student-led research",
+  description: "Propel is a free, student-led research program for high school students. Meet the team behind it.",
+  path: "/about",
+});
 
 export default function AboutPage() {
   return (

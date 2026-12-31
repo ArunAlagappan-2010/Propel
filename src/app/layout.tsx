@@ -6,6 +6,8 @@ import {
   Syne,
 } from "next/font/google";
 import { PropelLaunch } from "@/components/brand/logo-loader";
+import { DESCRIPTION, SITE_NAME } from "@/lib/seo";
+import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -36,9 +38,12 @@ const syne = Syne({
 });
 
 export const metadata: Metadata = {
-  title: "Propel — do real research, with your team",
-  description:
-    "Propel is a free platform where students do real research projects together in small teams, guided by mentors, finishing with a public Showcase Day and a verified portfolio.",
+  metadataBase: new URL(siteUrl()),
+  title: "Propel — free student research program",
+  description: DESCRIPTION,
+  applicationName: SITE_NAME,
+  // Proves to Google Search Console that this site is ours. Set it in Vercel.
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

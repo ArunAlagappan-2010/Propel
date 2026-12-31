@@ -1,12 +1,13 @@
-import type { Metadata } from "next";
+import { publicPage } from "@/lib/seo";
 import { PublicShell } from "@/components/layout/public-shell";
 import { PageHead } from "@/components/public/page-head";
 import { ActionButton } from "@/components/public/action";
 
-export const metadata: Metadata = {
-  title: "Projects — Propel",
-  description: "Research projects by Propel student teams. Coming soon.",
-};
+export const metadata = publicPage({
+  title: "Student research projects — Propel",
+  description: "Research projects by Propel's high school student teams. Coming soon.",
+  path: "/projects",
+});
 
 export default function ProjectsIndex() {
   return (

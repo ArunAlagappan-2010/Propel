@@ -4,7 +4,7 @@ import { useActionState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-export type FormState = { error?: string; ok?: boolean } | null;
+export type FormState = { error?: string; ok?: boolean; message?: string } | null;
 
 /**
  * A form bound to a server action that returns `{ error }` or `{ ok }`.
@@ -45,7 +45,9 @@ export function ActionForm({
         </Button>
         <p aria-live="polite" className="text-xs">
           {state?.error && <span className="text-destructive">{state.error}</span>}
-          {state?.ok && successMessage && <span className="text-pencil">{successMessage}</span>}
+          {state?.ok && (state.message ?? successMessage) && (
+            <span className="text-pencil">{state.message ?? successMessage}</span>
+          )}
         </p>
       </div>
     </form>

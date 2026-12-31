@@ -259,24 +259,92 @@ export type Database = {
           },
         ]
       }
-      files: {
+      file_versions: {
         Row: {
+          author_id: string | null
+          content_text: string | null
+          created_at: string
+          file_id: string
+          file_name: string | null
           id: string
-          project_id: string
-          storage_path: string
+          size_bytes: number | null
+          storage_path: string | null
         }
         ComputedFields: never
         Insert: {
+          author_id?: string | null
+          content_text?: string | null
+          created_at?: string
+          file_id: string
+          file_name?: string | null
           id?: string
-          project_id: string
-          storage_path: string
+          size_bytes?: number | null
+          storage_path?: string | null
         }
         Update: {
+          author_id?: string | null
+          content_text?: string | null
+          created_at?: string
+          file_id?: string
+          file_name?: string | null
           id?: string
-          project_id?: string
-          storage_path?: string
+          size_bytes?: number | null
+          storage_path?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "file_versions_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "file_versions_file_id_fkey"
+            columns: ["file_id"]
+            isOneToOne: false
+            referencedRelation: "files"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      files: {
+        Row: {
+          added_by: string | null
+          created_at: string
+          id: string
+          kind: Database["public"]["Enums"]["file_kind"]
+          project_id: string
+          title: string
+          url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          added_by?: string | null
+          created_at?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["file_kind"]
+          project_id: string
+          title: string
+          url?: string | null
+        }
+        Update: {
+          added_by?: string | null
+          created_at?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["file_kind"]
+          project_id?: string
+          title?: string
+          url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "files_added_by_fkey"
+            columns: ["added_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "files_project_id_fkey"
             columns: ["project_id"]
@@ -912,6 +980,9 @@ export type Database = {
       }
       sources: {
         Row: {
+          added_by: string | null
+          created_at: string
+          storage_path: string | null
           authors: string | null
           citation_apa: string | null
           id: string
@@ -922,6 +993,9 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          added_by?: string | null
+          created_at?: string
+          storage_path?: string | null
           authors?: string | null
           citation_apa?: string | null
           id?: string
@@ -931,6 +1005,9 @@ export type Database = {
           year?: number | null
         }
         Update: {
+          added_by?: string | null
+          created_at?: string
+          storage_path?: string | null
           authors?: string | null
           citation_apa?: string | null
           id?: string
@@ -940,6 +1017,13 @@ export type Database = {
           year?: number | null
         }
         Relationships: [
+          {
+            foreignKeyName: "sources_added_by_fkey"
+            columns: ["added_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "sources_project_id_fkey"
             columns: ["project_id"]
@@ -1264,6 +1348,7 @@ export type Database = {
       team_id_of_project: { Args: { p_project_id: string }; Returns: string }
     }
     Enums: {
+      file_kind: "code" | "document"
       cohort_status:
         | "draft"
         | "enrolling"
@@ -1430,6 +1515,7 @@ export const Constants = {
       lesson_status: ["draft", "published"],
       mentor_level: ["high_school", "college", "graduate", "professional"],
       mentor_status: ["pending", "approved", "rejected"],
+      file_kind: ["code", "document"],
       milestone_status: [
         "locked",
         "open",

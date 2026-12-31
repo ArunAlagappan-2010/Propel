@@ -9,7 +9,7 @@ export const PEOPLE: (Person | null)[] = [
   null,
   {
     name: "Arun Alagappan",
-    age: 15,
+    age: 16,
     bio: "Between coding, robotics, and CAD, I've always been drawn to figuring out how things work and then building something better. Basketball keeps me sharp off the screen too. At Propel, I look after our online platform, keeping it fast, modern, and reliable.",
   },
   null,

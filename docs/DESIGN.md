@@ -178,7 +178,7 @@ This week                         Your team · Tidepool
                                   [Open team chat]
 ```
 
-### Team space (tabs: Chat · Board · Notes · Sources · Files · Check-ins)
+### Team space (tabs: Chat · Board · Milestones · Notes · Files · Check-ins)
 ```text
 Tidepool  · Lead researcher: Aanya · Writer: Mei · Builder: Kabir · Presenter: Rohan
 Mentor: Dr. Priya (or "Propel admin" while interim)

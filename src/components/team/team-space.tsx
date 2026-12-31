@@ -9,22 +9,18 @@ import {
   type TeamContext,
 } from "@/lib/team/data";
 import {
-  addSourceAction,
   addTaskAction,
   completeProjectAction,
   decideMilestoneAction,
-  deleteFileAction,
-  deleteSourceAction,
   deleteTaskAction,
   moveTaskAction,
   postProgressAction,
   scheduleCheckInAction,
   submitMilestoneAction,
   updateProjectAction,
-  uploadFileAction,
 } from "@/lib/actions/team";
 import { ActionForm, Field, inputClass } from "@/components/forms/action-form";
-import { UploadForm } from "@/components/forms/upload-form";
+import { ProjectLibrary } from "@/components/library/project-library";
 import { LocalTime } from "@/components/local-time";
 import { Button } from "@/components/ui/button";
 import { Panel, EmptyState } from "@/components/layout/app-shell";
@@ -40,7 +36,6 @@ export const TEAM_TABS = [
   { slug: "board", label: "Board" },
   { slug: "milestones", label: "Milestones" },
   { slug: "notes", label: "Notes" },
-  { slug: "sources", label: "Sources" },
   { slug: "files", label: "Files" },
   { slug: "check-ins", label: "Check-ins" },
 ] as const;
@@ -63,12 +58,14 @@ export async function TeamSpace({
   basePath,
   viewerId,
   viewerKind,
+  search = {},
 }: {
   teamId: string;
   tab: TeamTab;
   basePath: string;
   viewerId: string;
   viewerKind: ViewerKind;
+  search?: { open?: string | string[]; v?: string | string[] };
 }) {
   const ctx = await getTeamContext(teamId);
   if (!ctx) notFound();
@@ -102,8 +99,19 @@ export async function TeamSpace({
       {tab === "board" && <BoardTab ctx={ctx} path={path} />}
       {tab === "milestones" && <MilestonesTab ctx={ctx} path={path} viewerKind={viewerKind} />}
       {tab === "notes" && <NotesTab ctx={ctx} />}
-      {tab === "sources" && <SourcesTab ctx={ctx} path={path} />}
-      {tab === "files" && <FilesTab ctx={ctx} path={path} />}
+      {tab === "files" &&
+        (ctx.project ? (
+          <ProjectLibrary
+            projectId={ctx.project.id}
+            members={ctx.members}
+            basePath={path}
+            viewerId={viewerId}
+            canDeleteAll={viewerKind !== "student"}
+            search={search}
+          />
+        ) : (
+          <EmptyState>Files open once your project is set up.</EmptyState>
+        ))}
       {tab === "check-ins" && (
         <CheckInsTab ctx={ctx} path={path} viewerId={viewerId} viewerKind={viewerKind} />
       )}
@@ -425,118 +433,6 @@ async function NotesTab({ ctx }: { ctx: TeamContext }) {
     .maybeSingle();
   const content = (data?.content ?? {}) as { text?: string };
   return <NotesEditor projectId={ctx.project.id} initial={content.text ?? ""} />;
-}
-
-async function SourcesTab({ ctx, path }: { ctx: TeamContext; path: string }) {
-  if (!ctx.project) return <EmptyState>Sources open once your project is set up.</EmptyState>;
-  const supabase = await createClient();
-  const { data: sources } = await supabase
-    .from("sources")
-    .select("id, title, authors, year, url, citation_apa")
-    .eq("project_id", ctx.project.id)
-    .order("title");
-  return (
-    <div className="space-y-6">
-      <ul className="divide-y divide-rule rounded-panel border border-rule bg-sheet">
-        {(sources ?? []).map((s) => (
-          <li key={s.id} className="flex items-start justify-between gap-3 p-4">
-            <div className="min-w-0">
-              <p className="font-mono text-xs leading-5 break-words text-graphite">{s.citation_apa}</p>
-              {s.url && (
-                <a href={s.url} target="_blank" rel="noreferrer" className="text-xs text-highlighter underline-offset-2 hover:underline">
-                  Open source
-                </a>
-              )}
-            </div>
-            <form action={deleteSourceAction.bind(null, path, s.id)}>
-              <Button type="submit" size="icon-xs" variant="ghost" aria-label={`Remove ${s.title}`}>
-                <Trash2 aria-hidden />
-              </Button>
-            </form>
-          </li>
-        ))}
-        {!sources?.length && <li className="text-pencil p-4 text-sm">No sources yet. Cite as you go.</li>}
-      </ul>
-      <Panel title="Add a source">
-        <ActionForm action={addSourceAction.bind(null, path)} submitLabel="Add source" pendingLabel="Adding…">
-          <input type="hidden" name="projectId" value={ctx.project.id} />
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Title" htmlFor="src-title">
-              <input id="src-title" name="title" required className={inputClass} />
-            </Field>
-            <Field label="Authors" htmlFor="src-authors" hint="Surname, initials. Separate with commas.">
-              <input id="src-authors" name="authors" className={inputClass} />
-            </Field>
-            <Field label="Year" htmlFor="src-year">
-              <input id="src-year" name="year" inputMode="numeric" maxLength={4} className={inputClass} />
-            </Field>
-            <Field label="Link" htmlFor="src-url">
-              <input id="src-url" name="url" type="url" placeholder="https://" className={inputClass} />
-            </Field>
-          </div>
-        </ActionForm>
-      </Panel>
-    </div>
-  );
-}
-
-async function FilesTab({ ctx, path }: { ctx: TeamContext; path: string }) {
-  if (!ctx.project) return <EmptyState>Files open once your project is set up.</EmptyState>;
-  const supabase = await createClient();
-  const { data: files } = await supabase
-    .from("files")
-    .select("id, storage_path")
-    .eq("project_id", ctx.project.id)
-    .order("storage_path", { ascending: false });
-  const paths = (files ?? []).map((f) => f.storage_path);
-  const { data: signed } = paths.length
-    ? await supabase.storage.from("project-files").createSignedUrls(paths, 60 * 10)
-    : { data: [] };
-  const urlFor = new Map((signed ?? []).map((s) => [s.path, s.signedUrl]));
-
-  return (
-    <div className="space-y-6">
-      <ul className="divide-y divide-rule rounded-panel border border-rule bg-sheet">
-        {(files ?? []).map((f) => {
-          const name = f.storage_path.split("/").pop()?.replace(/^\d+-/, "") ?? f.storage_path;
-          const url = urlFor.get(f.storage_path);
-          return (
-            <li key={f.id} className="flex items-center justify-between gap-3 px-4 py-3">
-              {url ? (
-                <a href={url} target="_blank" rel="noreferrer" className="truncate text-sm text-ink hover:underline">
-                  {name}
-                </a>
-              ) : (
-                <span className="truncate text-sm text-ink">{name}</span>
-              )}
-              <form action={deleteFileAction.bind(null, path, f.id, f.storage_path)}>
-                <Button type="submit" size="icon-xs" variant="ghost" aria-label={`Delete ${name}`}>
-                  <Trash2 aria-hidden />
-                </Button>
-              </form>
-            </li>
-          );
-        })}
-        {!files?.length && <li className="text-pencil p-4 text-sm">No files yet.</li>}
-      </ul>
-      <Panel title="Upload a file">
-        <UploadForm
-          action={uploadFileAction.bind(null, path)}
-          projectId={ctx.project.id}
-          fileField="file"
-          maxMb={20}
-          required
-          submitLabel="Upload"
-          pendingLabel="Uploading…"
-        >
-          <input type="hidden" name="projectId" value={ctx.project.id} />
-          <Field label="File" htmlFor="file-input" hint="Up to 20 MB. Only your team, mentor and admins can open it.">
-            <input id="file-input" name="file" type="file" required className="text-sm text-graphite" />
-          </Field>
-        </UploadForm>
-      </Panel>
-    </div>
-  );
 }
 
 async function CheckInsTab({
